@@ -9,9 +9,13 @@ public class PokeApiService
 {
     private readonly HttpClient _client = new HttpClient();
     public async Task<Pokemon?> GetPokemon(string name) {
-        string response = await _client.GetStringAsync("https://pokeapi.co/api/v2/pokemon/" + name);
-        var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-        Pokemon? pokemon = JsonSerializer.Deserialize<Pokemon>(response, options);
-        return pokemon;
+        try {
+            string response = await _client.GetStringAsync("https://pokeapi.co/api/v2/pokemon/" + name);
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            Pokemon? pokemon = JsonSerializer.Deserialize<Pokemon>(response, options);
+            return pokemon;
+        } catch (HttpRequestException) {
+            return null;
+        }
     }
 }

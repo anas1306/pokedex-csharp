@@ -9,6 +9,8 @@ public class Pokemon
     public int Height { get; set; }
     public int Weight { get; set; }
     public Sprites? Sprites { get; set; }
+    public double HeightInMeters => Height / 10.0;
+    public double WeightInKg => Weight / 10.0;
 }
 
 public class Sprites
