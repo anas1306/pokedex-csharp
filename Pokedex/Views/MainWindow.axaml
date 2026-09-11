@@ -17,6 +17,7 @@
             <TextBox Text="{Binding SearchText}" Width="200" />
             <Button Content="Search" Command="{Binding SearchCommand}" />
         </StackPanel>
+        <TextBlock Text="{Binding ErrorMessage}" Foreground="Red" />
         <Grid ColumnDefinitions="*,*">
             <Image Grid.Column="0" Source="{Binding SpriteImage}" />
             <StackPanel Grid.Column="1" Margin="10">

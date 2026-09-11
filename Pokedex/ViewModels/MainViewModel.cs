@@ -17,6 +17,8 @@ public partial class MainViewModel : ViewModelBase
     public partial Bitmap? SpriteImage { get; set; }
     [ObservableProperty]
     public partial string SearchText { get; set; } = "";
+    [ObservableProperty]
+    public partial string? ErrorMessage { get; set; }
 
     public MainViewModel()
     {
@@ -26,11 +28,16 @@ public partial class MainViewModel : ViewModelBase
     private async Task LoadPokemonData(string name)
     {
         Pokemon? pokemon = await new PokeApiService().GetPokemon(name);
-        SelectedPokemon = pokemon;
-        if (pokemon?.Sprites?.front_default != null) {
-            byte[] imageBytes = await new HttpClient().GetByteArrayAsync(pokemon.Sprites.front_default);
-            using var stream = new MemoryStream(imageBytes);
-            SpriteImage = new Bitmap(stream);
+        if (pokemon != null) {
+            SelectedPokemon = pokemon;
+            ErrorMessage = null;
+            if (pokemon?.Sprites?.front_default != null) {
+                byte[] imageBytes = await new HttpClient().GetByteArrayAsync(pokemon.Sprites.front_default);
+                using var stream = new MemoryStream(imageBytes);
+                SpriteImage = new Bitmap(stream);
+            }
+        } else {
+            ErrorMessage = "Not Found";
         }
     }
 
