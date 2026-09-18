@@ -1,5 +1,6 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="using:Pokedex.Converters"
              x:Class="Pokedex.App"
              xmlns:local="using:Pokedex"
              RequestedThemeVariant="Default">
@@ -14,6 +15,7 @@
     </Application.Styles>
     <Application.Resources>
         <FontFamily x:Key="RetroFont">avares://Pokedex/Assets/PressStart2P-Regular.ttf#Press Start 2P</FontFamily>
+        <converters:UppercaseConverter x:Key="UppercaseConverter" />
     </Application.Resources>
 
 </Application>

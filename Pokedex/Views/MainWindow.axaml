@@ -7,6 +7,8 @@
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="Pokedex.Views.MainWindow"
         x:DataType="vm:MainViewModel"
+        FontFamily ="StaticResource RetroFont"
+        FontWeight="Bold"
         Icon="/Assets/avalonia-logo.ico"
         Title="Pokedex">
     <Design.DataContext>
@@ -26,28 +28,28 @@
                     <TextBlock Text="{Binding SelectedPokemon.Id}" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                    <TextBlock Text="Name: " />
-                    <TextBlock Text="{Binding SelectedPokemon.Name}" FontFamily="{StaticResource RetroFont}" />
+                    <TextBlock Text="NAME: " />
+                    <TextBlock Text="{Binding SelectedPokemon.Name, Converter={StaticResource UppercaseConverter}}" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                    <TextBlock Text="Type: " />
+                    <TextBlock Text="TYPE: " />
                     <ItemsControl ItemsSource="{Binding SelectedPokemon.Types}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="models:PokemonType">
-                                <TextBlock Text="{Binding Type.Name}" Margin="0,0,5,0" />
+                                <TextBlock Text="{Binding Type.Name , Converter={StaticResource UppercaseConverter}}" Margin="0,0,5,0" />
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                    <TextBlock Text="Height: " />
+                    <TextBlock Text="HEIGHT: " />
                     <TextBlock Text="{Binding SelectedPokemon.HeightInMeters}" />
-                    <TextBlock Text="m" />
+                    <TextBlock Text="M" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                    <TextBlock Text="Weight: " />
+                    <TextBlock Text="WEIGHT: " />
                     <TextBlock Text="{Binding SelectedPokemon.WeightInKg}" />
-                    <TextBlock Text="kg" />
+                    <TextBlock Text="KG" />
                 </StackPanel>
             </StackPanel>
         </Grid>
