@@ -59,6 +59,36 @@ This was my first project working with a real UI framework and external API in C
 - Writing a custom value converter for XAML bindings
 - Basic error handling for failed network requests
 
+## Design and Architecture I Applied
+
+Before bringing in AI, I built the first version step by step: I tested the API, then wrote the model, the parsing and the bindings, then added the sprite, types, search and error handling. These are the design decisions I made along the way, and the later features were built on the same structure:
+
+- **MVVM with clear layers:** the View only binds to the ViewModel, the ViewModel holds state and commands, and the Models are plain data. No UI code reaches into the API directly.
+- **A separate service layer:** `PokeApiService` owns all HTTP requests and JSON parsing, so the ViewModel asks for "a Pokémon" without knowing about URLs or JSON.
+- **Typed models that mirror the API:** nested classes (`Pokemon` → `PokemonType` → `TypeInfo`, `Sprites`) match the shape of the PokéAPI JSON, so `System.Text.Json` can deserialize it directly.
+- **Display logic kept out of raw data:** computed properties like `HeightInMeters` and `WeightInKg` convert the API's units in the model, and the `UppercaseConverter` handles formatting in the view, so the raw values stay untouched.
+- **Source-generated MVVM boilerplate:** `[ObservableProperty]` and `[RelayCommand]` from CommunityToolkit.Mvvm generate the change notifications and the async search command.
+- **Compiled bindings:** `x:DataType` on the window and data templates means binding mistakes show up at build time instead of failing silently at runtime.
+- **Lists through data templates:** a Pokémon's types are rendered with an `ItemsControl` and a `DataTemplate`, so one or two types display without special cases.
+- **Failure as a normal state:** the service returns `null` on a failed request instead of crashing, and the ViewModel shows "Not Found" while keeping the last valid Pokémon on screen.
+- **Nullable reference types:** enabled for the whole project, so missing API fields have to be handled explicitly.
+- **Embedded assets:** the Press Start 2P font is bundled as an `AvaloniaResource` and shared through an app-wide `StaticResource`.
+
+## AI Notes
+
+The original app, everything up to the `Added readme` commit, was written by me: the Avalonia project setup, `PokeApiService`, the `Pokemon` model and JSON parsing, the sprite loading, type display, search bar, "Not Found" handling, the pixel font and the `UppercaseConverter`.
+
+The `Redesigned UI with Entry, Stats and Browse screens` commit was made with [Claude Code](https://claude.com/claude-code), Anthropic's AI coding assistant (model: Claude Opus 5.5), working from my requests. That covered:
+
+- **Visual redesign:** the red Pokédex-device look, colour-coded type badges, stat bars, larger text and the shared `Styles/Retro.axaml`
+- **More API data:** the `pokemon-species` endpoint (category, Pokédex entry, generation, habitat, catch rate, growth rate, egg groups, gender) plus abilities, base stats and base experience
+- **Navigation:** splitting the single window into Entry, Stats and Browse screens, the paged mini-sprite Browse grid, and previous/next number buttons
+- **Performance:** moving downloads, JSON parsing and image decoding off the UI thread, caching responses and prefetching neighbouring Pokémon
+- **Fixes:** the window's pixel font wasn't actually being applied (missing `{}` around `StaticResource`), searches are now case-insensitive, and empty searches are ignored
+- **Testing and docs:** checking each screen by rendering the app headlessly and reviewing screenshots, plus updating this README and the screenshots
+
+I reviewed and tested all of these changes myself before committing them.
+
 ## Possible Future Additions
 
 - Predictive/autocomplete search
