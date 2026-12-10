@@ -1,57 +1,72 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Pokedex.ViewModels"
+        xmlns:views="using:Pokedex.Views"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:models="using:Pokedex.Models"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
         x:Class="Pokedex.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        FontFamily ="StaticResource RetroFont"
-        FontWeight="Bold"
+        FontFamily="{StaticResource RetroFont}"
+        Width="1200" Height="800" MinWidth="1100" MinHeight="740"
+        Background="#B71C1C"
+        RequestedThemeVariant="Dark"
         Icon="/Assets/avalonia-logo.ico"
         Title="Pokedex">
     <Design.DataContext>
         <vm:MainViewModel />
     </Design.DataContext>
-    <StackPanel>
-        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-            <TextBox Text="{Binding SearchText}" Width="200" />
-            <Button Content="Search" Command="{Binding SearchCommand}" />
-        </StackPanel>
-        <TextBlock Text="{Binding ErrorMessage}" Foreground="Red" />
-        <Grid ColumnDefinitions="*,*">
-            <Image Grid.Column="0" Source="{Binding SpriteImage}" />
-            <StackPanel Grid.Column="1" Margin="10">
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                    <TextBlock Text="No. " />
-                    <TextBlock Text="{Binding SelectedPokemon.Id}" />
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                    <TextBlock Text="NAME: " />
-                    <TextBlock Text="{Binding SelectedPokemon.Name, Converter={StaticResource UppercaseConverter}}" />
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                    <TextBlock Text="TYPE: " />
-                    <ItemsControl ItemsSource="{Binding SelectedPokemon.Types}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="models:PokemonType">
-                                <TextBlock Text="{Binding Type.Name , Converter={StaticResource UppercaseConverter}}" Margin="0,0,5,0" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                    <TextBlock Text="HEIGHT: " />
-                    <TextBlock Text="{Binding SelectedPokemon.HeightInMeters}" />
-                    <TextBlock Text="M" />
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                    <TextBlock Text="WEIGHT: " />
-                    <TextBlock Text="{Binding SelectedPokemon.WeightInKg}" />
-                    <TextBlock Text="KG" />
-                </StackPanel>
+
+    <Window.Styles>
+        <StyleInclude Source="avares://Pokedex/Styles/Retro.axaml" />
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,*" Margin="24">
+
+        <!-- Header: indicator lights, title, navigation, search -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,Auto,*,Auto" Margin="0,0,0,20">
+            <Border Grid.Column="0" Width="56" Height="56" CornerRadius="28"
+                    Background="#F2F2F2" BorderBrush="#5C0E0E" BorderThickness="3">
+                <Ellipse Width="38" Height="38">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush GradientOrigin="30%,30%" Center="40%,40%">
+                            <GradientStop Color="#9BE7FF" Offset="0" />
+                            <GradientStop Color="#2196F3" Offset="0.5" />
+                            <GradientStop Color="#0D47A1" Offset="1" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+            </Border>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                        VerticalAlignment="Top" Margin="14,2,0,0">
+                <Ellipse Width="14" Height="14" Fill="#FF5252" Stroke="#5C0E0E" StrokeThickness="2" />
+                <Ellipse Width="14" Height="14" Fill="#FFEB3B" Stroke="#5C0E0E" StrokeThickness="2" />
+                <Ellipse Width="14" Height="14" Fill="#66BB6A" Stroke="#5C0E0E" StrokeThickness="2" />
+            </StackPanel>
+            <TextBlock Grid.Column="1" Text="POKEDEX" FontSize="20" Foreground="#FFFFFF"
+                       VerticalAlignment="Bottom" Margin="14,0,0,2" />
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10"
+                        VerticalAlignment="Center" Margin="36,0,0,0">
+                <Button Classes="nav" Classes.active="{Binding IsEntryActive}" Content="ENTRY"
+                        Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Entry}" />
+                <Button Classes="nav" Classes.active="{Binding IsStatsActive}" Content="STATS"
+                        Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Stats}" />
+                <Button Classes="nav" Classes.active="{Binding IsBrowseActive}" Content="BROWSE"
+                        Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Browse}" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <TextBox Classes="search" Text="{Binding SearchText}" Width="230"
+                         PlaceholderText="Name or No." />
+                <Button Classes="yellow" Content="GO" IsDefault="True" Command="{Binding SearchCommand}" />
             </StackPanel>
         </Grid>
-    </StackPanel>
+
+        <Panel Grid.Row="1">
+            <views:EntryView IsVisible="{Binding IsEntryActive}" />
+            <views:StatsView IsVisible="{Binding IsStatsActive}" />
+            <views:BrowseView IsVisible="{Binding IsBrowseActive}" />
+        </Panel>
+    </Grid>
 </Window>

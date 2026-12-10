@@ -16,6 +16,8 @@
     <Application.Resources>
         <FontFamily x:Key="RetroFont">avares://Pokedex/Assets/PressStart2P-Regular.ttf#Press Start 2P</FontFamily>
         <converters:UppercaseConverter x:Key="UppercaseConverter" />
+        <converters:TypeColorConverter x:Key="TypeColorConverter" />
+        <converters:StatColorConverter x:Key="StatColorConverter" />
     </Application.Resources>
 
 </Application>

@@ -2,14 +2,24 @@
 
 A desktop Pokédex application built with C# and Avalonia UI, fetching live data from [PokéAPI](https://pokeapi.co/).
 
-![Pokedex screenshot](screenshot.png)
+![Entry screen](screenshots/entry.png)
+
+| Stats | Browse |
+|---|---|
+| ![Stats screen](screenshots/stats.png) | ![Browse screen](screenshots/browse.png) |
 
 ## Features
 
-- Search any Pokémon by name and view its live data
-- Displays sprite, name, ID, type(s), height, and weight
-- Handles invalid searches gracefully (keeps last valid result, shows a "Not Found" message)
-- Custom retro pixel-font styling (Press Start 2P)
+- Retro Pokédex-device look with a pixel font (Press Start 2P) and crisp, unsmoothed sprites
+- Three screens, switched from the header:
+  - **Entry** — sprite, number, name, category, colour-coded types, height, weight, abilities (hidden ones marked), generation, habitat and the Pokédex description
+  - **Stats** — base stat bars coloured by value plus total, catch rate, base experience, growth rate, egg groups and gender ratio
+  - **Browse** — every Pokémon in National Dex order, 24 mini sprites per page; click one to open its entry
+- Search by name or number (case-insensitive) from any screen; Enter submits
+- Step through the Pokédex one number at a time with the arrow buttons
+- Alternate forms such as `charizard-mega-x` are numbered and highlighted under their base species
+- Invalid searches keep the last valid result and show a "Not Found" message
+- Responsive: requests and JSON parsing run off the UI thread, results are cached, and neighbouring Pokémon are prefetched so the arrows feel instant
 
 ## Tech Stack
 
@@ -23,11 +33,12 @@ A desktop Pokédex application built with C# and Avalonia UI, fetching live data
 
 The project follows the MVVM (Model-View-ViewModel) pattern:
 
-- **Models/** — `Pokemon`, `Sprites`, `TypeInfo`, and `PokemonType` classes mirroring the PokéAPI JSON structure
-- **Services/** — `PokeApiService`, which handles all HTTP requests and JSON parsing
-- **ViewModels/** — `MainViewModel`, which holds application state and exposes commands to the View
-- **Views/** — `MainWindow.axaml`, the UI layout, bound to the ViewModel
-- **Converters/** — a custom `UppercaseConverter` for display formatting
+- **Models/** — `Pokemon`, `PokemonSpecies` and related classes mirroring the PokéAPI `pokemon` and `pokemon-species` JSON
+- **Services/** — `PokeApiService`, which handles HTTP requests, JSON parsing and image loading on background threads, with an in-memory cache
+- **ViewModels/** — `MainViewModel` (selected Pokémon, navigation, paging and commands) and `PokedexEntry` (one tile on the Browse screen)
+- **Views/** — `MainWindow` (header and navigation) hosting `EntryView`, `StatsView` and `BrowseView`; `ScreenView` is the sprite screen shared by Entry and Stats
+- **Styles/** — `Retro.axaml`, the shared look for buttons, panels, tiles and stat bars
+- **Converters/** — `UppercaseConverter`, `TypeColorConverter` (type badge colours) and `StatColorConverter` (stat bar colours)
 
 ## Running the Project
 
@@ -50,7 +61,7 @@ This was my first project working with a real UI framework and external API in C
 
 ## Possible Future Additions
 
-- Browsable list of all Pokémon
-- Pokémon descriptions and category (via the PokéAPI species endpoint)
 - Predictive/autocomplete search
+- Evolution chains
+- Shiny and alternate-form sprite toggles
 

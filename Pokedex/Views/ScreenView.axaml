@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Pokedex.ViewModels"
+             x:Class="Pokedex.Views.ScreenView"
+             x:DataType="vm:MainViewModel">
+    <!-- Sprite screen with previous/next number buttons, shared by the Entry and Stats pages -->
+    <Border Background="#E0E0E0" BorderBrush="#5C0E0E" BorderThickness="3"
+            CornerRadius="8,8,8,40" Padding="22,16,22,18">
+        <Grid RowDefinitions="Auto,Auto,Auto">
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10"
+                        HorizontalAlignment="Center" Margin="0,0,0,12">
+                <Ellipse Width="8" Height="8" Fill="#D32F2F" />
+                <Ellipse Width="8" Height="8" Fill="#D32F2F" />
+            </StackPanel>
+            <Border Grid.Row="1" Height="300" CornerRadius="4" BorderBrush="#2A2A2A"
+                    BorderThickness="3" ClipToBounds="True" Background="#B4DCB5">
+                <Grid>
+                    <Image Source="{Binding SpriteImage}" Stretch="Uniform" Margin="8"
+                           RenderOptions.BitmapInterpolationMode="None" />
+                    <TextBlock Text="LOADING..." IsVisible="{Binding IsLoading}"
+                               Foreground="#2E5E2E" FontSize="12"
+                               HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10" />
+                    <TextBlock Text="{Binding ErrorMessage, Converter={StaticResource UppercaseConverter}}"
+                               IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}"
+                               Foreground="#B71C1C" FontSize="14"
+                               HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,12" />
+                </Grid>
+            </Border>
+            <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,14,0,0">
+                <Ellipse Grid.Column="0" Width="20" Height="20" Fill="#D32F2F"
+                         Stroke="#2A2A2A" StrokeThickness="2" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding SelectedPokemon.DexNumber, StringFormat='No. {0:000}'}"
+                           Foreground="#2A2A2A" FontSize="14" VerticalAlignment="Center" Margin="14,0,0,0" />
+                <Button Grid.Column="2" Classes="yellow arrow" Margin="0,0,8,0"
+                        Command="{Binding PreviousPokemonCommand}" ToolTip.Tip="Previous No.">
+                    <Path Classes="arrow" Data="M 8,0 L 0,6 L 8,12 Z" />
+                </Button>
+                <Button Grid.Column="3" Classes="yellow arrow"
+                        Command="{Binding NextPokemonCommand}" ToolTip.Tip="Next No.">
+                    <Path Classes="arrow" Data="M 0,0 L 8,6 L 0,12 Z" />
+                </Button>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

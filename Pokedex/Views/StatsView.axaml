@@ -1,0 +1,99 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Pokedex.ViewModels"
+             xmlns:views="using:Pokedex.Views"
+             xmlns:models="using:Pokedex.Models"
+             x:Class="Pokedex.Views.StatsView"
+             x:DataType="vm:MainViewModel">
+    <Grid ColumnDefinitions="400,24,*">
+
+        <!-- Left: screen + name -->
+        <Grid Grid.Column="0" RowDefinitions="Auto,*">
+            <views:ScreenView Grid.Row="0" />
+            <Border Grid.Row="1" Classes="panel" Margin="0,16,0,0">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding SelectedPokemon.Name, Converter={StaticResource UppercaseConverter}}"
+                               Foreground="#FFFFFF" FontSize="20" LineHeight="30" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding SelectedPokemon.Types}" Margin="0,14,0,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="models:PokemonType">
+                                <Border Classes="type"
+                                        Background="{Binding Type.Name, Converter={StaticResource TypeColorConverter}}">
+                                    <TextBlock Text="{Binding Type.Name, Converter={StaticResource UppercaseConverter}}" />
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Right: base stats, training, breeding -->
+        <Grid Grid.Column="2" RowDefinitions="Auto,16,*">
+            <Border Grid.Row="0" Classes="panel">
+                <StackPanel>
+                    <TextBlock Classes="heading" Text="BASE STATS" />
+                    <ItemsControl ItemsSource="{Binding SelectedPokemon.Stats}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="models:PokemonStat">
+                                <Grid ColumnDefinitions="110,60,*" Margin="0,0,0,14">
+                                    <TextBlock Grid.Column="0" Text="{Binding Label}" Foreground="#C8C8C8"
+                                               FontSize="13" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{Binding BaseStat}" Foreground="#FFFFFF"
+                                               FontSize="15" VerticalAlignment="Center" />
+                                    <ProgressBar Grid.Column="2" Classes="stat" Value="{Binding BaseStat}"
+                                                 Foreground="{Binding BaseStat, Converter={StaticResource StatColorConverter}}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Grid ColumnDefinitions="110,60,*" Margin="0,4,0,0">
+                        <TextBlock Grid.Column="0" Text="TOTAL" Foreground="#FFCB05" FontSize="13"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{Binding SelectedPokemon.BaseStatTotal}"
+                                   Foreground="#FFCB05" FontSize="15" VerticalAlignment="Center" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Grid Grid.Row="2" ColumnDefinitions="*,16,*">
+                <Border Grid.Column="0" Classes="panel">
+                    <StackPanel>
+                        <TextBlock Classes="heading" Text="TRAINING" />
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+                            <StackPanel Grid.Column="0" Margin="0,0,0,16">
+                                <TextBlock Classes="label" Text="CATCH RATE" />
+                                <TextBlock Classes="value" Text="{Binding Species.CaptureRate}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="0,0,0,16">
+                                <TextBlock Classes="label" Text="BASE EXP" />
+                                <TextBlock Classes="value" Text="{Binding SelectedPokemon.BaseExperience}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.ColumnSpan="2">
+                                <TextBlock Classes="label" Text="GROWTH RATE" />
+                                <TextBlock Classes="value"
+                                           Text="{Binding Species.GrowthRateLabel, Converter={StaticResource UppercaseConverter}}" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Classes="panel">
+                    <StackPanel>
+                        <TextBlock Classes="heading" Text="BREEDING" />
+                        <TextBlock Classes="label" Text="EGG GROUPS" />
+                        <TextBlock Classes="value" Margin="0,0,0,16"
+                                   Text="{Binding Species.EggGroupsLabel, Converter={StaticResource UppercaseConverter}}" />
+                        <TextBlock Classes="label" Text="GENDER" />
+                        <TextBlock Classes="value"
+                                   Text="{Binding Species.GenderLabel, Converter={StaticResource UppercaseConverter}}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

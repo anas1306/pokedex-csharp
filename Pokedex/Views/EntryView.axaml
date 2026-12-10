@@ -1,0 +1,97 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Pokedex.ViewModels"
+             xmlns:views="using:Pokedex.Views"
+             xmlns:models="using:Pokedex.Models"
+             x:Class="Pokedex.Views.EntryView"
+             x:DataType="vm:MainViewModel">
+    <Grid ColumnDefinitions="400,24,*">
+
+        <!-- Left: screen + Pokédex entry text -->
+        <Grid Grid.Column="0" RowDefinitions="Auto,*">
+            <views:ScreenView Grid.Row="0" />
+            <Border Grid.Row="1" Margin="0,16,0,0" Background="#2E4A2E" BorderBrush="#5C0E0E"
+                    BorderThickness="3" CornerRadius="6" Padding="18,16">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <TextBlock Text="{Binding Species.EnglishFlavorText}" Foreground="#B8F0B8" FontSize="13"
+                               LineHeight="24" TextWrapping="Wrap" />
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- Right: profile -->
+        <Border Grid.Column="2" Classes="panel">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="{Binding SelectedPokemon.DexNumber, StringFormat='No. {0:000}'}"
+                               Foreground="#FFCB05" FontSize="16" Margin="0,0,0,12" />
+                    <TextBlock Text="{Binding SelectedPokemon.Name, Converter={StaticResource UppercaseConverter}}"
+                               Foreground="#FFFFFF" FontSize="28" LineHeight="40" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Species.EnglishGenus, Converter={StaticResource UppercaseConverter}}"
+                               Foreground="#9A9A9A" FontSize="13" Margin="0,12,0,0" TextWrapping="Wrap" />
+
+                    <Border Classes="divider" />
+
+                    <TextBlock Classes="label" Text="TYPE" />
+                    <ItemsControl ItemsSource="{Binding SelectedPokemon.Types}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="models:PokemonType">
+                                <Border Classes="type"
+                                        Background="{Binding Type.Name, Converter={StaticResource TypeColorConverter}}">
+                                    <TextBlock Text="{Binding Type.Name, Converter={StaticResource UppercaseConverter}}" />
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Grid ColumnDefinitions="*,*" Margin="0,18,0,0">
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Classes="label" Text="HEIGHT" />
+                            <TextBlock Classes="value" Text="{Binding SelectedPokemon.HeightInMeters, StringFormat='{}{0:0.0} M'}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Classes="label" Text="WEIGHT" />
+                            <TextBlock Classes="value" Text="{Binding SelectedPokemon.WeightInKg, StringFormat='{}{0:0.0} KG'}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Classes="divider" />
+
+                    <TextBlock Classes="label" Text="ABILITIES" />
+                    <ItemsControl ItemsSource="{Binding SelectedPokemon.Abilities}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="models:PokemonAbility">
+                                <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,0,0,10">
+                                    <TextBlock Classes="value"
+                                               Text="{Binding DisplayName, Converter={StaticResource UppercaseConverter}}" />
+                                    <TextBlock Text="HIDDEN" IsVisible="{Binding IsHidden}"
+                                               Foreground="#9A9A9A" FontSize="10" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Border Classes="divider" Margin="0,8,0,18" />
+
+                    <Grid ColumnDefinitions="*,*">
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Classes="label" Text="GENERATION" />
+                            <TextBlock Classes="value"
+                                       Text="{Binding Species.GenerationLabel, Converter={StaticResource UppercaseConverter}}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Classes="label" Text="HABITAT" />
+                            <TextBlock Classes="value"
+                                       Text="{Binding Species.HabitatLabel, Converter={StaticResource UppercaseConverter}, TargetNullValue='UNKNOWN'}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

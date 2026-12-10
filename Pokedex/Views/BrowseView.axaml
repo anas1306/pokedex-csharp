@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Pokedex.ViewModels"
+             x:Class="Pokedex.Views.BrowseView"
+             x:DataType="vm:MainViewModel">
+    <Border Classes="panel" Padding="18,18">
+        <Grid RowDefinitions="Auto,*">
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" Margin="6,0,6,12">
+                <TextBlock Grid.Column="0" Text="{Binding PageLabel, StringFormat='No. {0}'}"
+                           Foreground="#FFCB05" FontSize="16" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="yellow arrow" Command="{Binding PreviousPageCommand}"
+                        ToolTip.Tip="Previous page">
+                    <Path Classes="arrow" Data="M 8,0 L 0,6 L 8,12 Z" />
+                </Button>
+                <TextBlock Grid.Column="2" Text="{Binding PageNumberLabel, StringFormat='PAGE {0}'}"
+                           Foreground="#C8C8C8" FontSize="13" MinWidth="150" TextAlignment="Center"
+                           VerticalAlignment="Center" />
+                <Button Grid.Column="3" Classes="yellow arrow" Command="{Binding NextPageCommand}"
+                        ToolTip.Tip="Next page">
+                    <Path Classes="arrow" Data="M 0,0 L 8,6 L 0,12 Z" />
+                </Button>
+            </Grid>
+
+            <ItemsControl Grid.Row="1" ItemsSource="{Binding PageEntries}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="6" Rows="4" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:PokedexEntry">
+                        <Button Classes="tile" Classes.selected="{Binding IsSelected}"
+                                Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).SelectEntryCommand}"
+                                CommandParameter="{Binding}">
+                            <StackPanel HorizontalAlignment="Center" Spacing="2">
+                                <Image Source="{Binding Sprite}" Width="92" Height="92" Margin="0,-6,0,-4"
+                                       RenderOptions.BitmapInterpolationMode="None" />
+                                <TextBlock Text="{Binding Id, StringFormat='{}{0:000}'}" Foreground="#FFCB05"
+                                           FontSize="11" HorizontalAlignment="Center" />
+                                <TextBlock Text="{Binding Name, Converter={StaticResource UppercaseConverter}}"
+                                           Foreground="#E0E0E0" FontSize="10" HorizontalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis" MaxWidth="150" />
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Grid>
+    </Border>
+</UserControl>
