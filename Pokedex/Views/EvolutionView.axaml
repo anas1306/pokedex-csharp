@@ -1,0 +1,81 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Pokedex.ViewModels"
+             xmlns:views="using:Pokedex.Views"
+             xmlns:models="using:Pokedex.Models"
+             x:Class="Pokedex.Views.EvolutionView"
+             x:DataType="vm:MainViewModel">
+    <Grid ColumnDefinitions="400,24,*">
+        <Grid Grid.Column="0" RowDefinitions="Auto,*">
+            <views:ScreenView Grid.Row="0" />
+            <Border Grid.Row="1" Classes="panel" Margin="0,16,0,0">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding SelectedPokemon.Name, Converter={StaticResource UppercaseConverter}}"
+                               Foreground="#FFFFFF" FontSize="18" LineHeight="28" TextWrapping="Wrap" />
+                    <TextBlock Text="LEGENDARY" Foreground="#FFCB05" FontSize="10" Margin="0,10,0,0"
+                               IsVisible="{Binding Species.IsLegendary}" />
+                    <TextBlock Text="MYTHICAL" Foreground="#FFCB05" FontSize="10" Margin="0,10,0,0"
+                               IsVisible="{Binding Species.IsMythical}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Border Grid.Column="2" Classes="panel">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Classes="heading" Text="EVOLUTION CHAIN" />
+                    <TextBlock Text="DOES NOT EVOLVE" Foreground="#9A9A9A" FontSize="12" Margin="0,0,0,20"
+                               IsVisible="{Binding !HasEvolutions}" />
+                    <ItemsControl ItemsSource="{Binding EvolutionStages}" IsVisible="{Binding HasEvolutions}"
+                                  Margin="0,0,0,24">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:EvoStage">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Path Classes="arrow" Data="M 0,0 L 8,6 L 0,12 Z" Fill="#FFCB05" Margin="6,0"
+                                          IsVisible="{Binding ShowArrow}" VerticalAlignment="Center" />
+                                    <ItemsControl ItemsSource="{Binding Nodes}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <!-- Branching evolutions (Eevee has 8) wrap into several columns instead of one tall one -->
+                                                <WrapPanel Orientation="Vertical" MaxHeight="330" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="vm:EvoNode">
+                                                <Button Classes="tile" Classes.selected="{Binding IsCurrent}" Width="150"
+                                                        Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).OpenPokemonCommand}"
+                                                        CommandParameter="{Binding Id}">
+                                                    <StackPanel HorizontalAlignment="Center" Spacing="4">
+                                                        <Image RenderOptions.BitmapInterpolationMode="None" Source="{Binding Sprite}" Width="96" Height="96"
+                                                               />
+                                                        <TextBlock Text="{Binding Name}" Foreground="#E0E0E0" FontSize="10"
+                                                                   TextAlignment="Center" TextWrapping="Wrap" MaxWidth="130" />
+                                                        <TextBlock Text="{Binding Condition}" Foreground="#FFCB05" FontSize="8"
+                                                                   LineHeight="14" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="130"
+                                                                   IsVisible="{Binding HasCondition}" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Border Classes="divider" />
+                    <TextBlock Text="NO ALTERNATE FORMS" Foreground="#9A9A9A" FontSize="12"
+                               IsVisible="{Binding !HasForms}" />
+                    <views:FormsPanel />
+                    <TextBlock Foreground="#9A9A9A" FontSize="9" LineHeight="16" TextWrapping="Wrap" Margin="0,8,0,0"
+                               Text="MEGA, GIGANTAMAX (V-MAX) AND REGIONAL FORMS APPEAR HERE. USE THE SHINY BUTTON UNDER THE SCREEN FOR SHINY SPRITES." />
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

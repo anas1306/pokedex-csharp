@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Pokedex.ViewModels"
+             x:Class="Pokedex.Views.MenuView"
+             x:DataType="vm:MainViewModel">
+    <Border Classes="panel" Padding="22,18">
+        <Grid RowDefinitions="Auto,*">
+            <TextBlock Classes="heading" Text="MAIN MENU" Margin="7,0,0,8" />
+            <UniformGrid Grid.Row="1" Columns="3" Rows="3">
+            <Button Classes="tile" HorizontalContentAlignment="Stretch" Padding="24,18" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Entry}">
+                <StackPanel Spacing="8" HorizontalAlignment="Stretch">
+                    <TextBlock Text="ENTRY" FontSize="22" Foreground="#FFCB05" />
+                    
+                    <TextBlock Text="THE CURRENT POKEMON: SPRITE, TYPES, ABILITIES AND DEX TEXT." FontSize="10" LineHeight="18" Foreground="#C8C8C8" TextWrapping="Wrap" />
+                </StackPanel>
+            </Button>
+            <Button Classes="tile" HorizontalContentAlignment="Stretch" Padding="24,18" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Stats}">
+                <StackPanel Spacing="8" HorizontalAlignment="Stretch">
+                    <TextBlock Text="STATS" FontSize="22" Foreground="#FFCB05" />
+                    
+                    <TextBlock Text="BASE STATS AND A FULL TYPE MATCHUP CHART." FontSize="10" LineHeight="18" Foreground="#C8C8C8" TextWrapping="Wrap" />
+                </StackPanel>
+            </Button>
+            <Button Classes="tile" HorizontalContentAlignment="Stretch" Padding="24,18" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Evolution}">
+                <StackPanel Spacing="8" HorizontalAlignment="Stretch">
+                    <TextBlock Text="EVOLVE" FontSize="22" Foreground="#FFCB05" />
+                    
+                    <TextBlock Text="EVERY STAGE OF THE EVOLUTION LINE AND WHAT TRIGGERS IT." FontSize="10" LineHeight="18" Foreground="#C8C8C8" TextWrapping="Wrap" />
+                </StackPanel>
+            </Button>
+            <Button Classes="tile" HorizontalContentAlignment="Stretch" Padding="24,18" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Where}">
+                <StackPanel Spacing="8" HorizontalAlignment="Stretch">
+                    <TextBlock Text="WHERE" FontSize="22" Foreground="#FFCB05" />
+                    
+                    <TextBlock Text="WHICH GAMES IT IS IN AND WHERE TO FIND IT." FontSize="10" LineHeight="18" Foreground="#C8C8C8" TextWrapping="Wrap" />
+                </StackPanel>
+            </Button>
+            <Button Classes="tile" HorizontalContentAlignment="Stretch" Padding="24,18" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Browse}">
+                <StackPanel Spacing="8" HorizontalAlignment="Stretch">
+                    <TextBlock Text="BROWSE" FontSize="22" Foreground="#FFCB05" />
+                    
+                    <TextBlock Text="ALL 1025 POKEMON. FILTER BY NAME, GENERATION, TYPE AND WEAKNESS." FontSize="10" LineHeight="18" Foreground="#C8C8C8" TextWrapping="Wrap" />
+                </StackPanel>
+            </Button>
+            <Button Classes="tile" HorizontalContentAlignment="Stretch" Padding="24,18" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Items}">
+                <StackPanel Spacing="8" HorizontalAlignment="Stretch">
+                    <TextBlock Text="ITEMS" FontSize="22" Foreground="#FFCB05" />
+                    
+                    <TextBlock Text="EVERY ITEM IN THE GAMES WITH ITS SPRITE AND EFFECT." FontSize="10" LineHeight="18" Foreground="#C8C8C8" TextWrapping="Wrap" />
+                </StackPanel>
+            </Button>
+            <Button Classes="tile" HorizontalContentAlignment="Stretch" Padding="24,18" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.World}">
+                <StackPanel Spacing="8" HorizontalAlignment="Stretch">
+                    <TextBlock Text="WORLD" FontSize="22" Foreground="#FFCB05" />
+                    
+                    <TextBlock Text="REGION AND LOCATION MAPS, AND WHO LIVES THERE." FontSize="10" LineHeight="18" Foreground="#C8C8C8" TextWrapping="Wrap" />
+                </StackPanel>
+            </Button>
+            <Button Classes="tile" HorizontalContentAlignment="Stretch" Padding="24,18" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Games}">
+                <StackPanel Spacing="8" HorizontalAlignment="Stretch">
+                    <TextBlock Text="GAME" FontSize="22" Foreground="#FFCB05" />
+                    <TextBlock Foreground="#FFCB05" FontSize="10" Text="{Binding GameLabel}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="PICK WHAT YOU ARE PLAYING. THE DEX CHANGES TO MATCH." FontSize="10" LineHeight="18" Foreground="#C8C8C8" TextWrapping="Wrap" />
+                </StackPanel>
+            </Button>
+            <Button Classes="tile" HorizontalContentAlignment="Stretch" Padding="24,18" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Dex}" IsEnabled="{Binding HasGame}">
+                <StackPanel Spacing="8" HorizontalAlignment="Stretch">
+                    <TextBlock Text="DEX" FontSize="22" Foreground="#FFCB05" />
+                    <TextBlock Foreground="#FFCB05" FontSize="10" Text="{Binding DexTileLabel}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="THE POKEDEX OF YOUR GAME, WITH CAUGHT TRACKING." FontSize="10" LineHeight="18" Foreground="#C8C8C8" TextWrapping="Wrap" />
+                </StackPanel>
+            </Button>
+            </UniformGrid>
+        </Grid>
+    </Border>
+</UserControl>

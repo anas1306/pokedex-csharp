@@ -14,10 +14,15 @@
         <FluentTheme />
     </Application.Styles>
     <Application.Resources>
+        <SolidColorBrush x:Key="ShellBrush" Color="#B71C1C" />
+        <SolidColorBrush x:Key="ShellDarkBrush" Color="#5C0E0E" />
+        <SolidColorBrush x:Key="NavBrush" Color="#8E1414" />
+        <SolidColorBrush x:Key="ScreenBrush" Color="#B4DCB5" />
         <FontFamily x:Key="RetroFont">avares://Pokedex/Assets/PressStart2P-Regular.ttf#Press Start 2P</FontFamily>
         <converters:UppercaseConverter x:Key="UppercaseConverter" />
         <converters:TypeColorConverter x:Key="TypeColorConverter" />
         <converters:StatColorConverter x:Key="StatColorConverter" />
+        <converters:SelectedBorderConverter x:Key="SelectedBorderConverter" />
     </Application.Resources>
 
 </Application>

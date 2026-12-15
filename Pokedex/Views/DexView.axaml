@@ -1,0 +1,197 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Pokedex.ViewModels"
+             x:Class="Pokedex.Views.DexView"
+             x:DataType="vm:MainViewModel">
+    <Panel>
+        <!-- ===== Gen 1-3: monochrome handheld LCD with a seven-row list ===== -->
+        <Grid IsVisible="{Binding IsClassicSkin}" ColumnDefinitions="*,24,430">
+            <Border Background="{DynamicResource ScreenBrush}" BorderBrush="#1F2A12" BorderThickness="5" CornerRadius="6" Padding="22,18">
+                <Grid RowDefinitions="Auto,*,Auto">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,14">
+                        <TextBlock Text="{Binding Game.Name, StringFormat='{}{0} POKEDEX', Converter={StaticResource UppercaseConverter}}"
+                                   Foreground="#1F2A12" FontSize="14" />
+                        <TextBlock Grid.Column="1" Text="{Binding CaughtLabel}" Foreground="#1F2A12" FontSize="12" />
+                    </Grid>
+                    <Grid Grid.Row="1" ColumnDefinitions="300,20,*">
+                        <Border BorderBrush="#1F2A12" BorderThickness="4" Padding="6" VerticalAlignment="Top" Height="300">
+                            <Image Source="{Binding SpriteImage}" RenderOptions.BitmapInterpolationMode="None" Stretch="Uniform" />
+                        </Border>
+                        <StackPanel Grid.Column="2" Spacing="12">
+                            <TextBlock Text="{Binding DexLabel}" Foreground="#1F2A12" FontSize="16" />
+                            <TextBlock Text="{Binding SelectedPokemon.Name, Converter={StaticResource UppercaseConverter}}"
+                                       Foreground="#1F2A12" FontSize="20" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Species.EnglishGenus, Converter={StaticResource UppercaseConverter}}"
+                                       Foreground="#3B4A22" FontSize="11" TextWrapping="Wrap" />
+                            <TextBlock Foreground="#1F2A12" FontSize="12" LineHeight="22"
+                                       Text="{Binding SelectedPokemon.HeightInMeters, StringFormat='HT  {0:0.0} M'}" />
+                            <TextBlock Foreground="#1F2A12" FontSize="12"
+                                       Text="{Binding SelectedPokemon.WeightInKg, StringFormat='WT  {0:0.0} KG'}" />
+                            <Button Classes="yellow" Padding="12,10" HorizontalAlignment="Left" FontSize="11"
+                                    Content="{Binding CaughtButtonLabel}" Command="{Binding ToggleCaughtCommand}" IsEnabled="{Binding CanMarkCaught}" />
+                        </StackPanel>
+                    </Grid>
+                    <Border Grid.Row="2" BorderBrush="#1F2A12" BorderThickness="4" Padding="14,10" Margin="0,14,0,0" Height="120">
+                        <TextBlock Text="{Binding FlavorText}" Foreground="#1F2A12" FontSize="11" LineHeight="20" TextWrapping="Wrap" />
+                    </Border>
+                </Grid>
+            </Border>
+            <Border Grid.Column="2" Background="{DynamicResource ScreenBrush}" BorderBrush="#1F2A12" BorderThickness="5" CornerRadius="6" Padding="10">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding DexEntries}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:PokedexEntry">
+                                <Button Classes="dexrow" Classes.selected="{Binding IsSelected}"
+                                        Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).PickEntryCommand}"
+                                        CommandParameter="{Binding}">
+                                    <Grid ColumnDefinitions="64,28,*">
+                                        <TextBlock Text="{Binding Number, StringFormat='{}{0:000}'}" Foreground="#1F2A12" FontSize="12" VerticalAlignment="Center" />
+                                        <Panel Width="16" Height="16" VerticalAlignment="Center">
+                                        <Ellipse Stroke="#808080" StrokeThickness="2" Opacity="0.55" IsVisible="{Binding !IsCaught}" />
+                                        <Ellipse Fill="#D32F2F" Stroke="#2A2A2A" StrokeThickness="2" IsVisible="{Binding IsCaught}" />
+                                        <Rectangle Fill="#FFFFFF" Height="3" Margin="2,0" IsVisible="{Binding IsCaught}" />
+                                    </Panel>
+                                        <TextBlock Grid.Column="2" Text="{Binding Name, Converter={StaticResource UppercaseConverter}}"
+                                                   Foreground="#1F2A12" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- ===== Gen 4-7: type-coloured detail panel beside a ball-marked list ===== -->
+        <Grid IsVisible="{Binding IsHandheldSkin}" ColumnDefinitions="470,24,*">
+            <Border CornerRadius="10" BorderBrush="{DynamicResource ShellDarkBrush}" BorderThickness="4"
+                    Background="{Binding SelectedPokemon.Types[0].Type.Name, Converter={StaticResource TypeColorConverter}}" Padding="22">
+                <Grid RowDefinitions="*,Auto,Auto">
+                    <Border Background="#FFFFFF" Opacity="0.92" CornerRadius="8" Padding="10">
+                        <Image Source="{Binding SpriteImage}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="None" />
+                    </Border>
+                    <Border Grid.Row="1" Background="#FFFFFF" CornerRadius="8" Padding="16,12" Margin="0,14,0,0">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="{Binding DexLabel}" Foreground="#555555" FontSize="12" />
+                            <TextBlock Text="{Binding SelectedPokemon.Name, Converter={StaticResource UppercaseConverter}}"
+                                       Foreground="#1B1B1B" FontSize="20" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding FlavorText}" Foreground="#333333" FontSize="10" LineHeight="18"
+                                       TextWrapping="Wrap" MaxHeight="110" />
+                        </StackPanel>
+                    </Border>
+                    <Button Grid.Row="2" Classes="yellow" Margin="0,14,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                            Content="{Binding CaughtButtonLabel}" Command="{Binding ToggleCaughtCommand}" IsEnabled="{Binding CanMarkCaught}" />
+                </Grid>
+            </Border>
+            <Border Grid.Column="2" Background="#F2F2F2" CornerRadius="10" BorderBrush="{DynamicResource ShellDarkBrush}" BorderThickness="4" Padding="0">
+                <Grid RowDefinitions="Auto,*">
+                    <Border Background="{DynamicResource NavBrush}" CornerRadius="6,6,0,0" Padding="20,12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{Binding Game.Name, StringFormat='{}{0} POKEDEX', Converter={StaticResource UppercaseConverter}}"
+                                       Foreground="#FFFFFF" FontSize="14" />
+                            <TextBlock Grid.Column="1" Text="{Binding CaughtLabel}" Foreground="#FFCB05" FontSize="12" />
+                        </Grid>
+                    </Border>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="8">
+                        <ItemsControl ItemsSource="{Binding DexEntries}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <VirtualizingStackPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="vm:PokedexEntry">
+                                    <Button Classes="dexrow light" Classes.selected="{Binding IsSelected}"
+                                            Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).PickEntryCommand}"
+                                            CommandParameter="{Binding}">
+                                        <Grid ColumnDefinitions="64,28,56,*">
+                                            <TextBlock Text="{Binding Number, StringFormat='{}{0:000}'}" Foreground="#555555" FontSize="12" VerticalAlignment="Center" />
+                                            <Panel Width="16" Height="16" VerticalAlignment="Center">
+                                        <Ellipse Stroke="#808080" StrokeThickness="2" Opacity="0.55" IsVisible="{Binding !IsCaught}" />
+                                        <Ellipse Fill="#D32F2F" Stroke="#2A2A2A" StrokeThickness="2" IsVisible="{Binding IsCaught}" />
+                                        <Rectangle Fill="#FFFFFF" Height="3" Margin="2,0" IsVisible="{Binding IsCaught}" />
+                                    </Panel>
+                                            <Image Grid.Column="2" Source="{Binding Sprite}" Width="44" Height="44" Margin="-4"
+                                                   RenderOptions.BitmapInterpolationMode="None" />
+                                            <TextBlock Grid.Column="3" Text="{Binding Name, Converter={StaticResource UppercaseConverter}}"
+                                                       Foreground="#1B1B1B" FontSize="12" VerticalAlignment="Center" Margin="10,0,0,0" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ===== Gen 8-9: clean card grid with a detail bar ===== -->
+        <Border IsVisible="{Binding IsModernSkin}" Background="#F5F5F7" CornerRadius="12" BorderBrush="{DynamicResource ShellDarkBrush}" BorderThickness="4" Padding="22,18">
+            <Grid RowDefinitions="Auto,*,Auto">
+                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+                    <TextBlock Text="{Binding Game.Name, StringFormat='{}{0} POKEDEX', Converter={StaticResource UppercaseConverter}}"
+                               Foreground="#1B1B1B" FontSize="16" />
+                    <TextBlock Grid.Column="1" Text="{Binding CaughtLabel}" Foreground="{DynamicResource ShellBrush}" FontSize="13" />
+                </Grid>
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding DexRows}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:Object">
+                                <ItemsControl ItemsSource="{Binding}" Height="170">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Rows="1" Columns="6" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="vm:PokedexEntry">
+                                            <Button Classes="dexcard" Classes.selected="{Binding IsSelected}"
+                                                    Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).PickEntryCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <Grid RowDefinitions="*,Auto,Auto">
+                                                    <Image Source="{Binding Sprite}" Width="96" Height="96" Margin="0,6,0,0"
+                                                           RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                    <Panel HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,2,0">
+                                                        <Panel Width="16" Height="16" VerticalAlignment="Center">
+                                        <Ellipse Stroke="#808080" StrokeThickness="2" Opacity="0.55" IsVisible="{Binding !IsCaught}" />
+                                        <Ellipse Fill="#D32F2F" Stroke="#2A2A2A" StrokeThickness="2" IsVisible="{Binding IsCaught}" />
+                                        <Rectangle Fill="#FFFFFF" Height="3" Margin="2,0" IsVisible="{Binding IsCaught}" />
+                                    </Panel>
+                                                    </Panel>
+                                                    <TextBlock Grid.Row="1" Text="{Binding Number, StringFormat='{}{0:000}'}" Foreground="#777777"
+                                                               FontSize="10" HorizontalAlignment="Center" />
+                                                    <TextBlock Grid.Row="2" Text="{Binding Name, Converter={StaticResource UppercaseConverter}}"
+                                                               Foreground="#1B1B1B" FontSize="10" HorizontalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis" MaxWidth="150" Margin="0,2,0,6" />
+                                                </Grid>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <Border Grid.Row="2" Background="{DynamicResource ShellBrush}" CornerRadius="8" Padding="18,12" Margin="0,14,0,0">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <TextBlock Text="{Binding DexLabel}" Foreground="#FFFFFF" FontSize="14" VerticalAlignment="Center" Margin="0,0,20,0" />
+                        <TextBlock Grid.Column="1" Text="{Binding SelectedPokemon.Name, Converter={StaticResource UppercaseConverter}}"
+                                   Foreground="#FFFFFF" FontSize="16" VerticalAlignment="Center" />
+                        <Button Grid.Column="2" Classes="yellow" Padding="14,10" Content="{Binding CaughtButtonLabel}"
+                                Command="{Binding ToggleCaughtCommand}" IsEnabled="{Binding CanMarkCaught}" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Panel>
+</UserControl>

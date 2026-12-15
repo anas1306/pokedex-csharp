@@ -10,10 +10,10 @@
         <!-- Left: screen + Pokédex entry text -->
         <Grid Grid.Column="0" RowDefinitions="Auto,*">
             <views:ScreenView Grid.Row="0" />
-            <Border Grid.Row="1" Margin="0,16,0,0" Background="#2E4A2E" BorderBrush="#5C0E0E"
+            <Border Grid.Row="1" Margin="0,16,0,0" Background="#2E4A2E" BorderBrush="{DynamicResource ShellDarkBrush}"
                     BorderThickness="3" CornerRadius="6" Padding="18,16">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <TextBlock Text="{Binding Species.EnglishFlavorText}" Foreground="#B8F0B8" FontSize="13"
+                    <TextBlock Text="{Binding FlavorText}" Foreground="#B8F0B8" FontSize="13"
                                LineHeight="24" TextWrapping="Wrap" />
                 </ScrollViewer>
             </Border>
@@ -23,8 +23,13 @@
         <Border Grid.Column="2" Classes="panel">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                    <TextBlock Text="{Binding SelectedPokemon.DexNumber, StringFormat='No. {0:000}'}"
-                               Foreground="#FFCB05" FontSize="16" Margin="0,0,0,12" />
+                    <Grid ColumnDefinitions="Auto,Auto,*" Margin="0,0,0,12">
+                        <TextBlock Text="{Binding DexLabel}" Foreground="#FFCB05" FontSize="16" />
+                        <TextBlock Grid.Column="1" Text="{Binding DexSubLabel}" Foreground="#9A9A9A" FontSize="10" Margin="16,0,0,0"
+                                   VerticalAlignment="Center" IsVisible="{Binding HasGame}" />
+                        <Button Grid.Column="2" Classes="tog" Classes.on="{Binding IsCurrentCaught}" HorizontalAlignment="Right"
+                                IsVisible="{Binding HasGame}" Content="{Binding CaughtButtonLabel}" Command="{Binding ToggleCaughtCommand}" IsEnabled="{Binding CanMarkCaught}" />
+                    </Grid>
                     <TextBlock Text="{Binding SelectedPokemon.Name, Converter={StaticResource UppercaseConverter}}"
                                Foreground="#FFFFFF" FontSize="28" LineHeight="40" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding Species.EnglishGenus, Converter={StaticResource UppercaseConverter}}"
@@ -77,6 +82,9 @@
                     </ItemsControl>
 
                     <Border Classes="divider" Margin="0,8,0,18" />
+
+                    <views:FormsPanel />
+                    <Border Classes="divider" Margin="0,8,0,18" IsVisible="{Binding HasForms}" />
 
                     <Grid ColumnDefinitions="*,*">
                         <StackPanel Grid.Column="0">

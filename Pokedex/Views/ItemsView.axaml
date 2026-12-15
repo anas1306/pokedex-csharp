@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Pokedex.ViewModels"
+             xmlns:views="using:Pokedex.Views"
+             xmlns:models="using:Pokedex.Models"
+             x:Class="Pokedex.Views.ItemsView"
+             x:DataType="vm:MainViewModel">
+    <Grid ColumnDefinitions="480,24,*">
+        <Border Grid.Column="0" Classes="panel" Padding="18,18">
+            <Grid RowDefinitions="Auto,Auto,Auto,*">
+                <TextBlock Grid.Row="0" Classes="heading" Text="ITEMS" Margin="0,0,0,12" />
+                <TextBox Grid.Row="1" Classes="search" Text="{Binding ItemFilterText}" PlaceholderText="Search items" />
+                <ComboBox Grid.Row="2" Classes="retro" Margin="0,10,0,6" ItemsSource="{Binding PocketOptions}"
+                          SelectedIndex="{Binding SelectedPocketIndex}" />
+                <Grid Grid.Row="3" RowDefinitions="Auto,*">
+                    <TextBlock Text="{Binding ItemStatus}" Foreground="#9A9A9A" FontSize="9" Margin="0,4,0,8" />
+                    <ListBox Grid.Row="1" Classes="retro" ItemsSource="{Binding FilteredItems}"
+                             SelectedItem="{Binding SelectedItem}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate DataType="vm:ItemEntry">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <Image RenderOptions.BitmapInterpolationMode="None" Source="{Binding Sprite}" Width="36" Height="36"
+                                           />
+                                    <TextBlock Text="{Binding Name, Converter={StaticResource UppercaseConverter}}"
+                                               FontSize="11" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <Border Grid.Column="2" Classes="panel">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <Border Background="#E0E0E0" BorderBrush="{DynamicResource ShellDarkBrush}" BorderThickness="3"
+                            CornerRadius="6" Width="160" Height="160" HorizontalAlignment="Left" Margin="0,0,0,20">
+                        <Border Background="{DynamicResource ScreenBrush}" Margin="8" CornerRadius="3">
+                            <Image RenderOptions.BitmapInterpolationMode="None" Source="{Binding ItemImage}" Width="96" Height="96"
+                                   />
+                        </Border>
+                    </Border>
+                    <TextBlock Text="{Binding ItemName, Converter={StaticResource UppercaseConverter}}"
+                               Foreground="#FFFFFF" FontSize="22" LineHeight="34" TextWrapping="Wrap" />
+                    <Border Classes="divider" />
+                    <Grid ColumnDefinitions="*,*">
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Classes="label" Text="CATEGORY" />
+                            <TextBlock Classes="value" Text="{Binding ItemCategory}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Classes="label" Text="FLING POWER" />
+                            <TextBlock Classes="value" Text="{Binding ItemFling}" />
+                        </StackPanel>
+                    </Grid>
+                    <Border Classes="divider" />
+                    <TextBlock Classes="label" Text="EFFECT" />
+                    <TextBlock Classes="value" FontSize="13" LineHeight="24" Text="{Binding ItemEffect}" />
+                    <Border Classes="divider" />
+                    <TextBlock Classes="label" Text="ATTRIBUTES" />
+                    <TextBlock Classes="value" FontSize="11" LineHeight="20" Text="{Binding ItemAttributes}" />
+                    <Border Classes="divider" />
+                    <TextBlock Classes="label" Text="HELD BY WILD" />
+                    <TextBlock Classes="value" FontSize="12" LineHeight="22" Text="{Binding ItemHeldBy}" />
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

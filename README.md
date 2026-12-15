@@ -11,15 +11,24 @@ A desktop Pokédex application built with C# and Avalonia UI, fetching live data
 ## Features
 
 - Retro Pokédex-device look with a pixel font (Press Start 2P) and crisp, unsmoothed sprites
-- Three screens, switched from the header:
-  - **Entry** — sprite, number, name, category, colour-coded types, height, weight, abilities (hidden ones marked), generation, habitat and the Pokédex description
-  - **Stats** — base stat bars coloured by value plus total, catch rate, base experience, growth rate, egg groups and gender ratio
-  - **Browse** — every Pokémon in National Dex order, 24 mini sprites per page; click one to open its entry
-- Search by name or number (case-insensitive) from any screen; Enter submits
-- Step through the Pokédex one number at a time with the arrow buttons
-- Alternate forms such as `charizard-mega-x` are numbered and highlighted under their base species
-- Invalid searches keep the last valid result and show a "Not Found" message
-- Responsive: requests and JSON parsing run off the UI thread, results are cached, and neighbouring Pokémon are prefetched so the arrows feel instant
+- **Main menu**: the app opens on a menu with a tile for every screen. The header only keeps a MENU button, search, and — on the four screens about one Pokémon — the ENTRY / STATS / EVOLVE / WHERE tabs
+- Screens:
+  - **Entry** — sprite, number, name, category, types, height, weight, abilities, generation, habitat, Pokédex text and alternate **forms** (mega, Gigantamax/V-Max, regional, costumes)
+  - **Stats** — base stat bars, training and breeding info, and a **type matchup** chart (4x/2x/resist/immune)
+  - **Evolve** — the full evolution chain (including branches like Eevee) with the condition for each step; click any stage to open it
+  - **Where** — where to find the Pokémon in every mainline game, from Bulbapedia (PokéAPI's encounter data stops at Sword/Shield); your current game's row is pinned to the top
+  - **Browse** — one fast, virtualised grid of every Pokémon with filters for name, generation, type, "weak to" and, while a game is selected, that game's own Pokédex
+  - **Items** — every item with its sprite, searchable and filterable by bag pocket, with its effect, fling power and attributes (PokéAPI no longer publishes shop prices)
+  - **World** — regions, locations, maps (Bulbapedia, scroll to zoom, drag to pan, double-click to reset) and the Pokémon found at each location
+  - **Dex** (appears once you pick a game) — the game's own Pokédex in a layout matching its era: a monochrome LCD list for Gen 1–3, a type-coloured panel beside a ball-marked list for Gen 4–7, and a card grid for Gen 8–9
+  - **Game** — the game tracker (see below)
+- **Autocomplete search** by name or number, with suggestions ranked prefix-first
+- **Alternative sprites for everything**: arrows that step through every sprite set the API has (default, official artwork, HOME, every game's own art, animated sets) plus shiny, back and female toggles
+- **Game tracker**: pick the game you're playing and the app locks sprites to that game's art, uses its regional Pokédex numbers and its own Pokédex text, can list only what is in that game, and recolours the whole device. The choice is remembered between runs
+- **Caught tracking**: mark Pokémon caught per game (Entry and Dex screens); caught ones get a ball icon, a running count shows on the Dex, and Browse can filter caught/missing. Gen 8–9 games lock to Pokémon HOME art because their own sprites are animated WebPs the app can't decode
+- Fast: one species index powers search and filters locally, JSON and images are cached on disk (`~/.local/share/PokedexApp/cache` on Linux), downloads are capped and use HTTP/2 with compression, the first Pokémon is requested before the search index, and Browse tiles only load their sprite when they scroll into view
+- Robust to bad networks: a damaged cache file is discarded and re-fetched, rate limits and the wiki's transient 403s are retried with a pause, the index keeps retrying when offline, failed lookups are never cached as "none", and the cache is pruned to about 400 MB
+- Search ignores accents, punctuation and spacing ("mr mime", "flabebe", "farfetch'd", "nidoran♀" all work)
 
 ## Tech Stack
 
@@ -34,9 +43,9 @@ A desktop Pokédex application built with C# and Avalonia UI, fetching live data
 The project follows the MVVM (Model-View-ViewModel) pattern:
 
 - **Models/** — `Pokemon`, `PokemonSpecies` and related classes mirroring the PokéAPI `pokemon` and `pokemon-species` JSON
-- **Services/** — `PokeApiService`, which handles HTTP requests, JSON parsing and image loading on background threads, with an in-memory cache
+- **Services/** — `PokeApiService` (HTTP, JSON and image loading on background threads, in-memory plus on-disk cache), `PokedexIndex` (local search, filters and type chart), `NameSlug` (search-text normalisation), `DiskCache`, `BulbapediaService` (where-to-find and maps), `SpriteCatalog` (flattens the API's nested sprites into selectable sets), `GameInfo` (the supported games and their colours, sprites and Pokédexes) and `SettingsService`
 - **ViewModels/** — `MainViewModel` (selected Pokémon, navigation, paging and commands) and `PokedexEntry` (one tile on the Browse screen)
-- **Views/** — `MainWindow` (header and navigation) hosting `EntryView`, `StatsView` and `BrowseView`; `ScreenView` is the sprite screen shared by Entry and Stats
+- **Views/** — `MainWindow` (header) hosting `MenuView` and one view per screen (`EntryView`, `StatsView`, `EvolutionView`, `WhereView`, `BrowseView`, `ItemsView`, `WorldView`, `GamesView`, `DexView`); `ScreenView` is the sprite screen shared by the Pokémon screens
 - **Styles/** — `Retro.axaml`, the shared look for buttons, panels, tiles and stat bars
 - **Converters/** — `UppercaseConverter`, `TypeColorConverter` (type badge colours) and `StatColorConverter` (stat bar colours)
 
@@ -91,7 +100,12 @@ I reviewed and tested all of these changes myself before committing them.
 
 ## Possible Future Additions
 
-- Predictive/autocomplete search
-- Evolution chains
-- Shiny and alternate-form sprite toggles
+- Per-game caught/seen tracking
+- Moves, abilities and TM data
+- Animated sprites (the sprite sets include GIFs, but only the first frame is shown)
+
+## Data Sources and Credits
+
+- [PokéAPI](https://pokeapi.co/) for Pokémon, items, types, locations and sprites
+- [Bulbapedia](https://bulbapedia.bulbagarden.net/) for per-game availability and maps, used under CC BY-NC-SA and cached for 14 days
 

@@ -1,50 +1,110 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Pokedex.ViewModels"
+             xmlns:views="using:Pokedex.Views"
+             xmlns:models="using:Pokedex.Models"
              x:Class="Pokedex.Views.BrowseView"
              x:DataType="vm:MainViewModel">
-    <Border Classes="panel" Padding="18,18">
-        <Grid RowDefinitions="Auto,*">
-            <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" Margin="6,0,6,12">
-                <TextBlock Grid.Column="0" Text="{Binding PageLabel, StringFormat='No. {0}'}"
-                           Foreground="#FFCB05" FontSize="16" VerticalAlignment="Center" />
-                <Button Grid.Column="1" Classes="yellow arrow" Command="{Binding PreviousPageCommand}"
-                        ToolTip.Tip="Previous page">
-                    <Path Classes="arrow" Data="M 8,0 L 0,6 L 8,12 Z" />
-                </Button>
-                <TextBlock Grid.Column="2" Text="{Binding PageNumberLabel, StringFormat='PAGE {0}'}"
-                           Foreground="#C8C8C8" FontSize="13" MinWidth="150" TextAlignment="Center"
+    <Border Classes="panel" Padding="18,16">
+        <Grid RowDefinitions="Auto,Auto,Auto,*">
+            <!-- Row 1: count, name filter, generation, game dex, clear -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" Margin="0,0,0,12">
+                <TextBlock Grid.Column="0" Text="{Binding ResultLabel}" Foreground="#FFCB05" FontSize="14"
                            VerticalAlignment="Center" />
-                <Button Grid.Column="3" Classes="yellow arrow" Command="{Binding NextPageCommand}"
-                        ToolTip.Tip="Next page">
-                    <Path Classes="arrow" Data="M 0,0 L 8,6 L 0,12 Z" />
-                </Button>
+                <TextBox Grid.Column="1" Classes="search" Width="240" Text="{Binding FilterText}"
+                         PlaceholderText="Filter" Margin="0,0,10,0" />
+                <ComboBox Grid.Column="2" Classes="retro" Width="170" ItemsSource="{Binding GenerationOptions}"
+                          SelectedIndex="{Binding SelectedGenIndex}" Margin="0,0,10,0" />
+                <ComboBox Grid.Column="3" Classes="retro" Width="150" ItemsSource="{Binding CaughtFilterOptions}"
+                          SelectedIndex="{Binding SelectedCaughtIndex}" Margin="0,0,10,0" IsVisible="{Binding HasGame}" />
+                <ToggleButton Grid.Column="4" Classes="tog" IsChecked="{Binding InGameOnly}" Margin="0,0,10,0"
+                              IsVisible="{Binding HasGame}" Content="GAME DEX ONLY" />
+                <Button Grid.Column="5" Classes="yellow" Padding="14,10" Content="CLEAR"
+                        Command="{Binding ClearFiltersCommand}" />
             </Grid>
 
-            <ItemsControl Grid.Row="1" ItemsSource="{Binding PageEntries}">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <UniformGrid Columns="6" Rows="4" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate DataType="vm:PokedexEntry">
-                        <Button Classes="tile" Classes.selected="{Binding IsSelected}"
-                                Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).SelectEntryCommand}"
-                                CommandParameter="{Binding}">
-                            <StackPanel HorizontalAlignment="Center" Spacing="2">
-                                <Image Source="{Binding Sprite}" Width="92" Height="92" Margin="0,-6,0,-4"
-                                       RenderOptions.BitmapInterpolationMode="None" />
-                                <TextBlock Text="{Binding Id, StringFormat='{}{0:000}'}" Foreground="#FFCB05"
-                                           FontSize="11" HorizontalAlignment="Center" />
-                                <TextBlock Text="{Binding Name, Converter={StaticResource UppercaseConverter}}"
-                                           Foreground="#E0E0E0" FontSize="10" HorizontalAlignment="Center"
-                                           TextTrimming="CharacterEllipsis" MaxWidth="150" />
-                            </StackPanel>
-                        </Button>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            <!-- Rows 2-3: type chips and weakness chips -->
+            <Grid Grid.Row="1" ColumnDefinitions="110,*" Margin="0,0,0,2">
+                <TextBlock Text="TYPE" Foreground="#8FD18F" FontSize="10" VerticalAlignment="Top" Margin="0,8,0,0" />
+                <ItemsControl Grid.Column="1" ItemsSource="{Binding TypeChips}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:TypeChip">
+                            <ToggleButton Classes="chip" IsChecked="{Binding IsOn}">
+                                <Border Classes="type" Background="{Binding Name, Converter={StaticResource TypeColorConverter}}">
+                                    <TextBlock Text="{Binding Name, Converter={StaticResource UppercaseConverter}}" />
+                                </Border>
+                            </ToggleButton>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+            <Grid Grid.Row="2" ColumnDefinitions="110,*" Margin="0,0,0,10">
+                <TextBlock Text="WEAK TO" Foreground="#8FD18F" FontSize="10" VerticalAlignment="Top" Margin="0,8,0,0" />
+                <ItemsControl Grid.Column="1" ItemsSource="{Binding WeakChips}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:TypeChip">
+                            <ToggleButton Classes="chip" IsChecked="{Binding IsOn}">
+                                <Border Classes="type" Background="{Binding Name, Converter={StaticResource TypeColorConverter}}">
+                                    <TextBlock Text="{Binding Name, Converter={StaticResource UppercaseConverter}}" />
+                                </Border>
+                            </ToggleButton>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+
+            <!-- Virtualised: only the rows on screen exist, and each tile loads its own sprite when it appears -->
+            <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding FilteredRows}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <VirtualizingStackPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:Object">
+                            <ItemsControl ItemsSource="{Binding}" Height="150">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Rows="1" Columns="8" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="vm:PokedexEntry">
+                                        <Button Classes="tile" Classes.selected="{Binding IsSelected}"
+                                                Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SelectEntryCommand}"
+                                                CommandParameter="{Binding}">
+                                            <Panel>
+                                            <Ellipse Width="14" Height="14" Fill="#D32F2F" Stroke="#FFFFFF" StrokeThickness="2"
+                                                     HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,2,0"
+                                                     IsVisible="{Binding IsCaught}" />
+                                            <StackPanel HorizontalAlignment="Center" Spacing="2">
+                                                <Image RenderOptions.BitmapInterpolationMode="None" Source="{Binding Sprite}" Width="84" Height="84" Margin="0,0,0,2" />
+                                                <TextBlock Text="{Binding Number, StringFormat='{}{0:000}'}" Foreground="#FFCB05"
+                                                           FontSize="11" HorizontalAlignment="Center" />
+                                                <TextBlock Text="{Binding Name, Converter={StaticResource UppercaseConverter}}"
+                                                           Foreground="#E0E0E0" FontSize="10" HorizontalAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis" MaxWidth="130" />
+                                            </StackPanel>
+                                            </Panel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
         </Grid>
     </Border>
 </UserControl>

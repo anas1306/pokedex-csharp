@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Pokedex.ViewModels"
+             xmlns:views="using:Pokedex.Views"
+             xmlns:models="using:Pokedex.Models"
+             x:Class="Pokedex.Views.WorldView"
+             x:DataType="vm:MainViewModel">
+    <Grid ColumnDefinitions="400,24,*">
+        <Border Grid.Column="0" Classes="panel" Padding="18,18">
+            <Grid RowDefinitions="Auto,Auto,Auto,*">
+                <TextBlock Grid.Row="0" Classes="heading" Text="REGIONS AND LOCATIONS" Margin="0,0,0,12" FontSize="12" />
+                <ComboBox Grid.Row="1" Classes="retro" ItemsSource="{Binding RegionNames}"
+                          SelectedItem="{Binding SelectedRegion}" />
+                <TextBox Grid.Row="2" Classes="search" Margin="0,10,0,10" Text="{Binding LocationFilterText}"
+                         PlaceholderText="Search locations" />
+                <ListBox Grid.Row="3" Classes="retro" ItemsSource="{Binding FilteredLocations}"
+                         SelectedItem="{Binding SelectedLocation}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="vm:LocationEntry">
+                            <TextBlock Text="{Binding Name, Converter={StaticResource UppercaseConverter}}" FontSize="11"
+                                       TextWrapping="Wrap" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Border>
+
+        <Border Grid.Column="2" Classes="panel" Padding="22,20">
+            <Grid RowDefinitions="Auto,*,Auto,Auto,Auto,200">
+                <TextBlock Grid.Row="0" Text="{Binding MapTitle}" Foreground="#FFCB05" FontSize="16" Margin="0,0,0,14"
+                           TextWrapping="Wrap" />
+                <Border x:Name="MapHost" Grid.Row="1" Background="#101010" CornerRadius="6" BorderBrush="#3F3F3F" BorderThickness="2"
+                        ClipToBounds="True" Cursor="SizeAll">
+                    <Grid>
+                        <Image x:Name="MapPicture" RenderOptions.BitmapInterpolationMode="HighQuality" Source="{Binding MapImage}" Stretch="Uniform" Margin="6" RenderTransformOrigin="0%,0%" />
+                    </Grid>
+                </Border>
+                <TextBlock Grid.Row="2" Text="{Binding MapStatus, StringFormat='{}{0}  |  SCROLL TO ZOOM, DRAG TO PAN, DOUBLE-CLICK TO RESET'}" Foreground="#9A9A9A" FontSize="8" Margin="0,8,0,0" />
+                <Border Grid.Row="3" Classes="divider" Margin="0,14" />
+                <TextBlock Grid.Row="4" Text="{Binding LocationPokemonStatus}" Foreground="#8FD18F" FontSize="10" Margin="0,0,0,8"
+                           TextWrapping="Wrap" />
+                <ScrollViewer Grid.Row="5" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding LocationPokemon}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:EncounterTile">
+                                <Button Classes="tile" Width="118" Height="124"
+                                        Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).ShowPokemonCommand}"
+                                        CommandParameter="{Binding Id}">
+                                    <StackPanel HorizontalAlignment="Center" Spacing="2">
+                                        <Image RenderOptions.BitmapInterpolationMode="None" Source="{Binding Sprite}" Width="68" Height="68" Margin="0,-4,0,0"
+                                               />
+                                        <TextBlock Text="{Binding Name}" Foreground="#E0E0E0" FontSize="8"
+                                                   TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="100" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
