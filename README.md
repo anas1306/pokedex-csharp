@@ -19,7 +19,8 @@ With a game selected the Dex screen switches to that game's era. This is the Fir
 ## Features
 
 - Retro Pokédex-device look with a pixel font (Press Start 2P) and crisp, unsmoothed sprites
-- **Main menu**: the app opens on a menu with a tile for every screen. The header only keeps a MENU button, search, and — on the four screens about one Pokémon — the ENTRY / STATS / EVOLVE / WHERE tabs
+- **Custom window**: no system title bar. The app draws its own header with the logo (click it for the menu), large tabs, search and minimize / maximize / close buttons; drag the header to move and the edges to resize
+- **Main menu**: the app opens on a menu with an icon tile for every screen, grouped into This Pokémon, Explore and Your Game, next to a card for the Pokémon you are viewing. The header keeps a MENU tab, search, and — on the four screens about one Pokémon — the ENTRY / STATS / EVOLVE / WHERE tabs
 - Screens:
   - **Entry** — sprite, number, name, category, types, height, weight, abilities, generation, habitat, Pokédex text and alternate **forms** (mega, Gigantamax/V-Max, regional, costumes)
   - **Stats** — base stat bars, training and breeding info, and a **type matchup** chart (4x/2x/resist/immune)
@@ -54,11 +55,15 @@ The project follows the MVVM (Model-View-ViewModel) pattern:
 - **Models/** — `Pokemon`, `PokemonSpecies` and related classes mirroring the PokéAPI `pokemon` and `pokemon-species` JSON
 - **Services/** — `PokeApiService` (HTTP, JSON and image loading on background threads, in-memory plus on-disk cache), `PokedexIndex` (local search, filters and type chart), `NameSlug` (search-text normalisation), `DiskCache`, `BulbapediaService` (where-to-find and maps), `SpriteCatalog` (flattens the API's nested sprites into selectable sets), `GameInfo` (the supported games and their colours, sprites and Pokédexes) and `SettingsService`
 - **ViewModels/** — `MainViewModel`, split across partial files by feature (`.Browse`, `.Details`, `.Dex`, `.Games`, `.Items`, `.Sprites`, `.Where`, `.World`), and `PokedexEntry` (one tile on the Browse screen, plus the other small row/tile types)
-- **Views/** — `MainWindow` (header) hosting `MenuView` and one view per screen (`EntryView`, `StatsView`, `EvolutionView`, `WhereView`, `BrowseView`, `ItemsView`, `WorldView`, `GamesView`, `DexView`); `ScreenView` is the sprite screen shared by the Pokémon screens
+- **Views/** — `MainWindow` (frameless window and header) hosting `MenuView` and one view per screen (`EntryView`, `StatsView`, `EvolutionView`, `WhereView`, `BrowseView`, `ItemsView`, `WorldView`, `GamesView`, `DexView`); `ScreenView` is the sprite screen shared by the Pokémon screens
 - **Styles/** — `Retro.axaml`, the shared look for buttons, panels, tiles and stat bars
 - **Converters/** — `UppercaseConverter`, `TypeColorConverter` (type badge colours), `StatColorConverter` (stat bar colours) and `SelectedBorderConverter` (highlights the selected tile)
 
-## Running the Project
+## Download (Windows)
+
+Grab `Pokedex.exe` from the [latest release](https://github.com/anas1306/pokedex-csharp/releases/latest) and double-click it. It is a single self-contained file, so nothing else needs installing. It needs an internet connection the first time it runs.
+
+## Running from source
 
 Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download) and an internet connection (the first run downloads data; later runs are mostly served from the disk cache).
 

@@ -1,76 +1,165 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Pokedex.ViewModels"
+             xmlns:models="using:Pokedex.Models"
              x:Class="Pokedex.Views.MenuView"
              x:DataType="vm:MainViewModel">
-    <Border Classes="panel" Padding="22,18">
-        <Grid RowDefinitions="Auto,*">
-            <TextBlock Classes="heading" Text="MAIN MENU" Margin="7,0,0,8" />
-            <UniformGrid Grid.Row="1" Columns="3" Rows="3">
-            <Button Classes="tile" HorizontalContentAlignment="Stretch" Padding="24,18" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Entry}">
-                <StackPanel Spacing="8" HorizontalAlignment="Stretch">
-                    <TextBlock Text="ENTRY" FontSize="22" Foreground="#FFCB05" />
-                    
-                    <TextBlock Text="THE CURRENT POKEMON: SPRITE, TYPES, ABILITIES AND DEX TEXT." FontSize="10" LineHeight="18" Foreground="#C8C8C8" TextWrapping="Wrap" />
+    <Grid ColumnDefinitions="380,24,*">
+
+        <!-- Left: the Pokémon you are looking at, with a way back into it -->
+        <Border Classes="panel" Padding="22">
+            <Grid RowDefinitions="Auto,*,Auto,Auto,Auto">
+                <TextBlock Classes="heading" Text="NOW VIEWING" Margin="0,0,0,14" />
+                <Border Grid.Row="1" Background="{DynamicResource ScreenBrush}" BorderBrush="#101010" BorderThickness="3"
+                        CornerRadius="6" ClipToBounds="True">
+                    <Grid>
+                        <Image RenderOptions.BitmapInterpolationMode="None" Source="{Binding SpriteImage}"
+                               Stretch="Uniform" Margin="14" IsVisible="{Binding !SmoothSprite}" />
+                        <Image RenderOptions.BitmapInterpolationMode="HighQuality" Source="{Binding SpriteImage}"
+                               Stretch="Uniform" Margin="14" IsVisible="{Binding SmoothSprite}" />
+                        <TextBlock Text="LOADING..." IsVisible="{Binding IsLoading}" Foreground="#2E5E2E" FontSize="12"
+                                   HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12" />
+                    </Grid>
+                </Border>
+                <StackPanel Grid.Row="2" Margin="0,18,0,0" Spacing="8">
+                    <TextBlock Text="{Binding DexLabel}" Foreground="#FFCB05" FontSize="13" />
+                    <TextBlock Text="{Binding EnglishName, Converter={StaticResource UppercaseConverter}}" Foreground="#FFFFFF"
+                               FontSize="24" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Species.EnglishGenus, Converter={StaticResource UppercaseConverter}}" Foreground="#9A9A9A" FontSize="11" />
                 </StackPanel>
-            </Button>
-            <Button Classes="tile" HorizontalContentAlignment="Stretch" Padding="24,18" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Stats}">
-                <StackPanel Spacing="8" HorizontalAlignment="Stretch">
-                    <TextBlock Text="STATS" FontSize="22" Foreground="#FFCB05" />
-                    
-                    <TextBlock Text="BASE STATS AND A FULL TYPE MATCHUP CHART." FontSize="10" LineHeight="18" Foreground="#C8C8C8" TextWrapping="Wrap" />
-                </StackPanel>
-            </Button>
-            <Button Classes="tile" HorizontalContentAlignment="Stretch" Padding="24,18" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Evolution}">
-                <StackPanel Spacing="8" HorizontalAlignment="Stretch">
-                    <TextBlock Text="EVOLVE" FontSize="22" Foreground="#FFCB05" />
-                    
-                    <TextBlock Text="EVERY STAGE OF THE EVOLUTION LINE AND WHAT TRIGGERS IT." FontSize="10" LineHeight="18" Foreground="#C8C8C8" TextWrapping="Wrap" />
-                </StackPanel>
-            </Button>
-            <Button Classes="tile" HorizontalContentAlignment="Stretch" Padding="24,18" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Where}">
-                <StackPanel Spacing="8" HorizontalAlignment="Stretch">
-                    <TextBlock Text="WHERE" FontSize="22" Foreground="#FFCB05" />
-                    
-                    <TextBlock Text="WHICH GAMES IT IS IN AND WHERE TO FIND IT." FontSize="10" LineHeight="18" Foreground="#C8C8C8" TextWrapping="Wrap" />
-                </StackPanel>
-            </Button>
-            <Button Classes="tile" HorizontalContentAlignment="Stretch" Padding="24,18" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Browse}">
-                <StackPanel Spacing="8" HorizontalAlignment="Stretch">
-                    <TextBlock Text="BROWSE" FontSize="22" Foreground="#FFCB05" />
-                    
-                    <TextBlock Text="ALL 1025 POKEMON. FILTER BY NAME, GENERATION, TYPE AND WEAKNESS." FontSize="10" LineHeight="18" Foreground="#C8C8C8" TextWrapping="Wrap" />
-                </StackPanel>
-            </Button>
-            <Button Classes="tile" HorizontalContentAlignment="Stretch" Padding="24,18" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Items}">
-                <StackPanel Spacing="8" HorizontalAlignment="Stretch">
-                    <TextBlock Text="ITEMS" FontSize="22" Foreground="#FFCB05" />
-                    
-                    <TextBlock Text="EVERY ITEM IN THE GAMES WITH ITS SPRITE AND EFFECT." FontSize="10" LineHeight="18" Foreground="#C8C8C8" TextWrapping="Wrap" />
-                </StackPanel>
-            </Button>
-            <Button Classes="tile" HorizontalContentAlignment="Stretch" Padding="24,18" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.World}">
-                <StackPanel Spacing="8" HorizontalAlignment="Stretch">
-                    <TextBlock Text="WORLD" FontSize="22" Foreground="#FFCB05" />
-                    
-                    <TextBlock Text="REGION AND LOCATION MAPS, AND WHO LIVES THERE." FontSize="10" LineHeight="18" Foreground="#C8C8C8" TextWrapping="Wrap" />
-                </StackPanel>
-            </Button>
-            <Button Classes="tile" HorizontalContentAlignment="Stretch" Padding="24,18" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Games}">
-                <StackPanel Spacing="8" HorizontalAlignment="Stretch">
-                    <TextBlock Text="GAME" FontSize="22" Foreground="#FFCB05" />
-                    <TextBlock Foreground="#FFCB05" FontSize="10" Text="{Binding GameLabel}" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="PICK WHAT YOU ARE PLAYING. THE DEX CHANGES TO MATCH." FontSize="10" LineHeight="18" Foreground="#C8C8C8" TextWrapping="Wrap" />
-                </StackPanel>
-            </Button>
-            <Button Classes="tile" HorizontalContentAlignment="Stretch" Padding="24,18" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Dex}" IsEnabled="{Binding HasGame}">
-                <StackPanel Spacing="8" HorizontalAlignment="Stretch">
-                    <TextBlock Text="DEX" FontSize="22" Foreground="#FFCB05" />
-                    <TextBlock Foreground="#FFCB05" FontSize="10" Text="{Binding DexTileLabel}" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="THE POKEDEX OF YOUR GAME, WITH CAUGHT TRACKING." FontSize="10" LineHeight="18" Foreground="#C8C8C8" TextWrapping="Wrap" />
-                </StackPanel>
-            </Button>
-            </UniformGrid>
-        </Grid>
-    </Border>
+                <ItemsControl Grid.Row="3" Margin="0,14,0,0" ItemsSource="{Binding SelectedPokemon.Types}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="models:PokemonType">
+                            <Border Classes="type" Background="{Binding Type.Name, Converter={StaticResource TypeColorConverter}}">
+                                <TextBlock Text="{Binding Type.Name, Converter={StaticResource UppercaseConverter}}" />
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Grid.Row="4" Classes="yellow big" Margin="0,8,0,0" HorizontalAlignment="Stretch" Content="OPEN ENTRY"
+                        Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Entry}" />
+            </Grid>
+        </Border>
+
+        <!-- Right: the rest of the app in three groups -->
+        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="4">
+                <TextBlock Classes="heading" Text="THIS POKEMON" Margin="2,2,0,4" />
+                <UniformGrid Columns="2">
+                    <Button Classes="menutile" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Entry}">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Border Classes="badge" Width="64" Height="64" CornerRadius="12" Background="#FFCB05" VerticalAlignment="Top">
+                                <Path Classes="icon" Data="M5,3 H19 V21 H5 Z M9,8 H15 M9,12 H15 M9,16 H13" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="18,0,0,0" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Text="ENTRY" FontSize="18" Foreground="#FFFFFF" />
+                                <TextBlock Text="Sprite, types, abilities and the dex text." FontSize="11" LineHeight="18" Foreground="#B9B9B9" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+                    <Button Classes="menutile" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Stats}">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Border Classes="badge" Width="64" Height="64" CornerRadius="12" Background="#FFCB05" VerticalAlignment="Top">
+                                <Path Classes="icon" Data="M5,20 V12 M12,20 V4 M19,20 V9" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="18,0,0,0" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Text="STATS" FontSize="18" Foreground="#FFFFFF" />
+                                <TextBlock Text="Base stats and a type matchup chart." FontSize="11" LineHeight="18" Foreground="#B9B9B9" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+                    <Button Classes="menutile" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Evolution}">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Border Classes="badge" Width="64" Height="64" CornerRadius="12" Background="#FFCB05" VerticalAlignment="Top">
+                                <Path Classes="icon" Data="M3,12 H18 M13,6 L19,12 L13,18" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="18,0,0,0" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Text="EVOLVE" FontSize="18" Foreground="#FFFFFF" />
+                                <TextBlock Text="The whole line and what triggers each step." FontSize="11" LineHeight="18" Foreground="#B9B9B9" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+                    <Button Classes="menutile" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Where}">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Border Classes="badge" Width="64" Height="64" CornerRadius="12" Background="#FFCB05" VerticalAlignment="Top">
+                                <Path Classes="icon" Data="M12,21 C12,21 5,14 5,9.5 A7,7 0 0 1 19,9.5 C19,14 12,21 12,21 Z M9.5,9.5 A2.5,2.5 0 1 0 14.5,9.5 A2.5,2.5 0 1 0 9.5,9.5" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="18,0,0,0" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Text="WHERE" FontSize="18" Foreground="#FFFFFF" />
+                                <TextBlock Text="Which games it is in and where to find it." FontSize="11" LineHeight="18" Foreground="#B9B9B9" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+                </UniformGrid>
+
+                <TextBlock Classes="heading" Text="EXPLORE" Foreground="#8FD18F" Margin="2,14,0,4" />
+                <UniformGrid Columns="3">
+                    <Button Classes="menutile" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Browse}">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Border Classes="badge" Width="64" Height="64" CornerRadius="12" Background="#8FD18F" VerticalAlignment="Top">
+                                <Path Classes="icon" Data="M4,4 H10 V10 H4 Z M14,4 H20 V10 H14 Z M4,14 H10 V20 H4 Z M14,14 H20 V20 H14 Z" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="18,0,0,0" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Text="BROWSE" FontSize="18" Foreground="#FFFFFF" />
+                                <TextBlock Text="All 1025, filtered by type or weakness." FontSize="11" LineHeight="18" Foreground="#B9B9B9" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+                    <Button Classes="menutile" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Items}">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Border Classes="badge" Width="64" Height="64" CornerRadius="12" Background="#8FD18F" VerticalAlignment="Top">
+                                <Path Classes="icon" Data="M9,3 H15 M10,3 V8 L6,15 A4,4 0 0 0 9.5,21 H14.5 A4,4 0 0 0 18,15 L14,8 V3 M8.5,15 H15.5" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="18,0,0,0" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Text="ITEMS" FontSize="18" Foreground="#FFFFFF" />
+                                <TextBlock Text="Every item with its sprite and effect." FontSize="11" LineHeight="18" Foreground="#B9B9B9" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+                    <Button Classes="menutile" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.World}">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Border Classes="badge" Width="64" Height="64" CornerRadius="12" Background="#8FD18F" VerticalAlignment="Top">
+                                <Path Classes="icon" Data="M3,12 A9,9 0 1 0 21,12 A9,9 0 1 0 3,12 M3,12 H21 M12,3 C8,7 8,17 12,21 M12,3 C16,7 16,17 12,21" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="18,0,0,0" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Text="WORLD" FontSize="18" Foreground="#FFFFFF" />
+                                <TextBlock Text="Region maps and who lives there." FontSize="11" LineHeight="18" Foreground="#B9B9B9" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+                </UniformGrid>
+
+                <TextBlock Classes="heading" Text="YOUR GAME" Foreground="#7CC4FF" Margin="2,14,0,4" />
+                <UniformGrid Columns="2">
+                    <Button Classes="menutile" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Games}">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Border Classes="badge" Width="64" Height="64" CornerRadius="12" Background="#7CC4FF" VerticalAlignment="Top">
+                                <Path Classes="icon" Data="M6,3 H18 V21 H6 Z M9,3 V8 H15 V3 M9,13 H15 M9,17 H13" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="18,0,0,0" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Text="GAME" FontSize="18" Foreground="#FFFFFF" />
+                                <TextBlock Foreground="#7CC4FF" FontSize="11" Text="{Binding GameLabel}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="Pick what you are playing. The dex follows." FontSize="11" LineHeight="18" Foreground="#B9B9B9" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+                    <Button Classes="menutile" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Dex}" IsEnabled="{Binding HasGame}">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Border Classes="badge" Width="64" Height="64" CornerRadius="12" Background="#7CC4FF" VerticalAlignment="Top">
+                                <Path Classes="icon" Data="M4,6 H5 M9,6 H20 M4,12 H5 M9,12 H20 M4,18 H5 M9,18 H20" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="18,0,0,0" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Text="DEX" FontSize="18" Foreground="#FFFFFF" />
+                                <TextBlock Foreground="#7CC4FF" FontSize="11" Text="{Binding DexTileLabel}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="The Pokédex of your game, with caught tracking." FontSize="11" LineHeight="18" Foreground="#B9B9B9" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+                </UniformGrid>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
 </UserControl>

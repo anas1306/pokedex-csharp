@@ -8,10 +8,11 @@
         x:Class="Pokedex.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         FontFamily="{StaticResource RetroFont}"
-        Width="1440" Height="860" MinWidth="1380" MinHeight="800"
+        Width="1440" Height="800" MinWidth="1380" MinHeight="800" WindowStartupLocation="CenterScreen"
         Background="{DynamicResource ShellBrush}"
         RequestedThemeVariant="Dark"
-        Icon="/Assets/avalonia-logo.ico"
+        WindowDecorations="None"
+        Icon="/Assets/logo.png"
         Title="Pokedex">
     <Design.DataContext>
         <vm:MainViewModel />
@@ -23,60 +24,66 @@
 
     <Grid RowDefinitions="Auto,*" Margin="24">
 
-        <!-- Header: indicator lights, title, navigation, search -->
-        <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,Auto,*,Auto" Margin="0,0,0,20">
-            <Border Grid.Column="0" Width="56" Height="56" CornerRadius="28"
-                    Background="#F2F2F2" BorderBrush="{DynamicResource ShellDarkBrush}" BorderThickness="3">
-                <Ellipse Width="38" Height="38">
-                    <Ellipse.Fill>
-                        <RadialGradientBrush GradientOrigin="30%,30%" Center="40%,40%">
-                            <GradientStop Color="#9BE7FF" Offset="0" />
-                            <GradientStop Color="#2196F3" Offset="0.5" />
-                            <GradientStop Color="#0D47A1" Offset="1" />
-                        </RadialGradientBrush>
-                    </Ellipse.Fill>
-                </Ellipse>
-            </Border>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
-                        VerticalAlignment="Top" Margin="14,2,0,0">
-                <Ellipse Width="14" Height="14" Fill="#FF5252" Stroke="{DynamicResource ShellDarkBrush}" StrokeThickness="2" />
-                <Ellipse Width="14" Height="14" Fill="#FFEB3B" Stroke="{DynamicResource ShellDarkBrush}" StrokeThickness="2" />
-                <Ellipse Width="14" Height="14" Fill="#66BB6A" Stroke="{DynamicResource ShellDarkBrush}" StrokeThickness="2" />
-            </StackPanel>
-            <TextBlock Grid.Column="1" Text="POKEDEX" FontSize="20" Foreground="#FFFFFF"
-                       VerticalAlignment="Bottom" Margin="14,0,0,2" />
-
-            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6"
-                        VerticalAlignment="Center" Margin="24,0,0,0">
-                <Button Classes="nav" Classes.active="{Binding IsMenuActive}" Content="MENU"
-                        Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Menu}" />
-                <!-- The four tabs about the current Pokemon only appear on those screens -->
-                <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsPokemonSection}">
-                    <Button Classes="nav" Classes.active="{Binding IsEntryActive}" Content="ENTRY"
-                            Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Entry}" />
-                    <Button Classes="nav" Classes.active="{Binding IsStatsActive}" Content="STATS"
-                            Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Stats}" />
-                    <Button Classes="nav" Classes.active="{Binding IsEvolutionActive}" Content="EVOLVE"
-                            Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Evolution}" />
-                    <Button Classes="nav" Classes.active="{Binding IsWhereActive}" Content="WHERE"
-                            Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Where}" />
+        <!-- Header: logo (back to the menu), section tabs, search -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*,Auto,Auto" Margin="0,0,0,20">
+            <Button Grid.Column="0" Classes="logo" Command="{Binding NavigateCommand}"
+                    CommandParameter="{x:Static vm:AppSection.Menu}" ToolTip.Tip="Main menu">
+                <StackPanel Orientation="Horizontal" Spacing="14">
+                    <Image Source="avares://Pokedex/Assets/logo.png" Width="56" Height="56"
+                           RenderOptions.BitmapInterpolationMode="HighQuality" />
+                    <Grid VerticalAlignment="Center">
+                        <TextBlock Text="POKEDEX" FontSize="24" Foreground="{DynamicResource ShellDarkBrush}" Margin="3,3,0,0" />
+                        <TextBlock Text="POKEDEX" FontSize="24" Foreground="#FFFFFF" />
+                    </Grid>
                 </StackPanel>
-                <TextBlock Text="{Binding SectionTitle}" Foreground="#FFCB05" FontSize="14"
-                           VerticalAlignment="Center" Margin="10,0,0,0" />
-            </StackPanel>
+            </Button>
 
-            <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                <AutoCompleteBox x:Name="SearchBox" Classes="search" Text="{Binding SearchText}" Width="190"
+            <Border Grid.Column="1" Classes="rail" Margin="32,0,0,0" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <Button Classes="nav" Classes.active="{Binding IsMenuActive}" Content="MENU"
+                            Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Menu}" />
+                    <!-- The four tabs about the current Pokemon only appear on those screens -->
+                    <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsPokemonSection}">
+                        <Button Classes="nav" Classes.active="{Binding IsEntryActive}" Content="ENTRY"
+                                Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Entry}" />
+                        <Button Classes="nav" Classes.active="{Binding IsStatsActive}" Content="STATS"
+                                Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Stats}" />
+                        <Button Classes="nav" Classes.active="{Binding IsEvolutionActive}" Content="EVOLVE"
+                                Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Evolution}" />
+                        <Button Classes="nav" Classes.active="{Binding IsWhereActive}" Content="WHERE"
+                                Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Where}" />
+                    </StackPanel>
+                    <Button Classes="nav active" Content="{Binding SectionTitle}" IsHitTestVisible="False"
+                            IsVisible="{Binding SectionTitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </StackPanel>
+            </Border>
+
+            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" Margin="0,0,0,0">
+                <AutoCompleteBox x:Name="SearchBox" Classes="search" Text="{Binding SearchText}" Width="270"
                                  PlaceholderText="Name or No." MinimumPrefixLength="1" MaxDropDownHeight="360"
                                  FilterMode="None" Populating="OnPopulating" SelectionChanged="OnSuggestionChosen"
                                  KeyDown="OnSearchKeyDown">
                     <AutoCompleteBox.ItemTemplate>
                         <DataTemplate DataType="vm:SearchSuggestion">
-                            <TextBlock Text="{Binding Display}" FontSize="12" Margin="2,4" />
+                            <TextBlock Text="{Binding Display}" FontSize="13" Margin="2,6" />
                         </DataTemplate>
                     </AutoCompleteBox.ItemTemplate>
                 </AutoCompleteBox>
-                <Button Classes="yellow" Content="GO" IsDefault="True" Command="{Binding SearchCommand}" />
+                <Button Classes="yellow go" Content="GO" IsDefault="True" Command="{Binding SearchCommand}" />
+            </StackPanel>
+
+            <!-- Window controls: the system title bar is off, so the app draws its own -->
+            <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"
+                        Margin="24,0,0,0">
+                <Button Classes="win" Click="OnMinimize" ToolTip.Tip="Minimize">
+                    <Path Classes="winicon" Data="M1,6 H11" />
+                </Button>
+                <Button Classes="win" Click="OnMaximize" ToolTip.Tip="Maximize">
+                    <Path Classes="winicon" Data="M1,1 H11 V11 H1 Z" />
+                </Button>
+                <Button Classes="win close" Click="OnClose" ToolTip.Tip="Close">
+                    <Path Classes="winicon" Data="M1,1 L11,11 M11,1 L1,11" />
+                </Button>
             </StackPanel>
         </Grid>
 
