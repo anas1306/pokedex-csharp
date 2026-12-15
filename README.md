@@ -2,11 +2,19 @@
 
 A desktop Pokédex application built with C# and Avalonia UI, fetching live data from [PokéAPI](https://pokeapi.co/).
 
-![Entry screen](screenshots/entry.png)
+![Main menu](screenshots/menu.png)
 
-| Stats | Browse |
+| Entry | Stats |
 |---|---|
-| ![Stats screen](screenshots/stats.png) | ![Browse screen](screenshots/browse.png) |
+| ![Entry screen](screenshots/entry.png) | ![Stats screen](screenshots/stats.png) |
+
+| Evolve | Browse |
+|---|---|
+| ![Evolve screen](screenshots/evolve.png) | ![Browse screen](screenshots/browse.png) |
+
+With a game selected the Dex screen switches to that game's era. This is the FireRed layout:
+
+![Game-specific Dex](screenshots/dex.png)
 
 ## Features
 
@@ -37,6 +45,7 @@ A desktop Pokédex application built with C# and Avalonia UI, fetching live data
 - **CommunityToolkit.Mvvm** — for observable properties and commands
 - **System.Text.Json** — JSON deserialization
 - **PokéAPI** — external REST API for Pokémon data
+- **Bulbapedia (MediaWiki API)** — per-game availability and region/location maps
 
 ## Architecture
 
@@ -44,18 +53,22 @@ The project follows the MVVM (Model-View-ViewModel) pattern:
 
 - **Models/** — `Pokemon`, `PokemonSpecies` and related classes mirroring the PokéAPI `pokemon` and `pokemon-species` JSON
 - **Services/** — `PokeApiService` (HTTP, JSON and image loading on background threads, in-memory plus on-disk cache), `PokedexIndex` (local search, filters and type chart), `NameSlug` (search-text normalisation), `DiskCache`, `BulbapediaService` (where-to-find and maps), `SpriteCatalog` (flattens the API's nested sprites into selectable sets), `GameInfo` (the supported games and their colours, sprites and Pokédexes) and `SettingsService`
-- **ViewModels/** — `MainViewModel` (selected Pokémon, navigation, paging and commands) and `PokedexEntry` (one tile on the Browse screen)
+- **ViewModels/** — `MainViewModel`, split across partial files by feature (`.Browse`, `.Details`, `.Dex`, `.Games`, `.Items`, `.Sprites`, `.Where`, `.World`), and `PokedexEntry` (one tile on the Browse screen, plus the other small row/tile types)
 - **Views/** — `MainWindow` (header) hosting `MenuView` and one view per screen (`EntryView`, `StatsView`, `EvolutionView`, `WhereView`, `BrowseView`, `ItemsView`, `WorldView`, `GamesView`, `DexView`); `ScreenView` is the sprite screen shared by the Pokémon screens
 - **Styles/** — `Retro.axaml`, the shared look for buttons, panels, tiles and stat bars
-- **Converters/** — `UppercaseConverter`, `TypeColorConverter` (type badge colours) and `StatColorConverter` (stat bar colours)
+- **Converters/** — `UppercaseConverter`, `TypeColorConverter` (type badge colours), `StatColorConverter` (stat bar colours) and `SelectedBorderConverter` (highlights the selected tile)
 
 ## Running the Project
+
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download) and an internet connection (the first run downloads data; later runs are mostly served from the disk cache).
 
 ```bash
 git clone https://github.com/anas1306/pokedex-csharp.git
 cd pokedex-csharp/Pokedex
 dotnet run
 ```
+
+Settings (selected game and caught Pokémon) are saved to `settings.json` in your user config folder (`~/.config/PokedexApp` on Linux), and the cache lives in the user data folder (`~/.local/share/PokedexApp/cache`). Deleting either is safe.
 
 ## What I Learned
 
@@ -98,11 +111,21 @@ The `Redesigned UI with Entry, Stats and Browse screens` commit was made with [C
 
 I reviewed and tested all of these changes myself before committing them.
 
+The later feature work (autocomplete, evolution chains, forms, the game tracker and era-styled Dex, Where, Items, World, sprite sets, the main menu and the performance and robustness changes) was also done with Claude Code, in a session that used Claude Sonnet 5.5, working from my feature list. Beyond the features, that work included:
+
+- **Stress testing:** a scripted headless run that searched, stepped, filtered and switched games like a user would, plus offline and corrupt-cache scenarios. It found real bugs (a game-switch race, dropped rapid clicks, a permanently cached failed lookup, missing accent handling, a clipped header) that were then fixed and re-checked
+- **Data-source changes:** PokéAPI stops at Sword/Shield for encounters and no longer publishes item prices, so availability and maps come from Bulbapedia and Items shows fling power and attributes instead
+- **Not covered by that testing:** the autocomplete dropdown with a real keyboard, mouse pan/zoom on maps, high-DPI scaling, and Windows or macOS
+
 ## Possible Future Additions
 
-- Per-game caught/seen tracking
+- A "seen" state next to "caught" in the per-game tracker
 - Moves, abilities and TM data
-- Animated sprites (the sprite sets include GIFs, but only the first frame is shown)
+- Animated sprites (the sprite sets include GIFs and WebPs, but only still frames are shown)
+- Clickable map hotspots (needs hand-placed coordinates, since neither data source provides them)
+- Shop prices from another source (PokéAPI no longer has them)
+- Encounter lists on the World screen only cover games up to Sword/Shield, because they come from PokéAPI
+- Testing on Windows and macOS
 
 ## Data Sources and Credits
 
