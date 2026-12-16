@@ -63,6 +63,8 @@ The project follows the MVVM (Model-View-ViewModel) pattern:
 
 Grab `Pokedex.exe` from the [latest release](https://github.com/anas1306/pokedex-csharp/releases/latest) and double-click it. It is a single self-contained file, so nothing else needs installing. It needs an internet connection the first time it runs.
 
+The exe isn't code-signed, so Windows may show a "Windows protected your PC" warning the first time. Click **More info**, then **Run anyway**.
+
 ## Running from source
 
 Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download) and an internet connection (the first run downloads data; later runs are mostly served from the disk cache).
